@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es-AR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101010">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#18272b">
 <title>Zenix AR — Páginas web y aplicaciones para tu negocio</title>
 <meta name="description" content="Diseño y desarrollo de páginas web, catálogos digitales y aplicaciones a medida. Zenix AR, soluciones digitales desde Ushuaia.">
 <link rel="icon" href="assets/logo-zx.webp" type="image/webp">
@@ -12,14 +12,37 @@
 @media(max-width:700px){.shell{width:calc(100% - 40px)}.nav{height:76px}.brand{font-size:22px}.brand img{width:35px;height:35px}.menu{display:block}.navlinks{display:none;position:absolute;left:0;top:75px;width:100%;background:#333333;padding:25px;flex-direction:column;align-items:stretch;border-bottom:1px solid #7b7b7b;gap:0}.navlinks.open{display:flex}.navlinks>a{padding:15px 0}.navlinks .btn{margin-top:15px;padding:15px}.hero{padding-top:42px}.hero .eyebrow{font-size:10px;letter-spacing:1.6px}.hero h1{font-size:clamp(43px,10.5vw,71px);letter-spacing:-2.7px;line-height:1.05;margin:32px 0 27px}.hero-art{width:300px;height:300px;right:-170px;top:115px;opacity:.27}.hero-copy{font-size:17px;max-width:360px}.hero-actions{gap:20px;flex-wrap:wrap}.hero-actions .btn{padding:15px 20px}.hero-bottom{margin-top:45px;font-size:11px;gap:18px;line-height:1.7}.hero-bottom span:last-child{text-align:right;max-width:130px}.services,.process{padding:64px 0}.section-head,.service,.statement{grid-template-columns:1fr;gap:24px}.section-head{margin-bottom:35px}h2{font-size:38px;letter-spacing:-1.8px}.intro{font-size:16px;margin-top:20px}.service{padding:24px 0;gap:15px}.service-type{font-size:12px;padding:0}.service summary{font-size:25px}.service details p{font-size:16px}.steps{grid-template-columns:1fr;gap:30px}.step h3{margin-top:18px}.step p{max-width:none;margin-bottom:0}.statement{margin-top:40px;padding-top:30px}.statement p{font-size:22px}.contact{padding:62px 0}.contact-grid{grid-template-columns:1fr;gap:40px}.contact h2{font-size:53px;letter-spacing:-2.5px;margin:23px 0}.contact p{font-size:16px}.contact-links{gap:17px}.faq{padding:60px 0}.faq .section-head{gap:37px}.faq h2{font-size:32px}.footer-top{align-items:flex-start;gap:20px;flex-direction:column}.footer-top p{margin:0}.footer-bottom{gap:20px;font-size:11px}.footer{padding:30px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
-:root{--ink:#0b0b0b;--paper:#ffffff;--accent:#e8e8e8;--muted:#ababab;--line:#333333;--white:#fafafa}
-header{background:#0b0b0bf5}.brand img{filter:none}.brand small{color:#bebebe}
-.hero h1 span{color:#d6d6d6}.hero-copy{color:#bcbcbc}
-.services,.faq,.legal{background:#fff}.service summary{font-style:normal}
-.contact{background:#eeeeee;color:#161616}.contact .eyebrow{color:#5c5c5c}.contact p{color:#5b5b5b}
-.btn{background:#e8e8e8;color:#181818;border-color:#e8e8e8}.btn:hover{background:#fff}
-.form .btn{background:#161616;color:#fff;border-color:#161616}.form .btn:hover{background:#333}
-input,textarea,select{color:#202020}.menu{border-color:#555}.navlinks.open{background:#191919;border-color:#444}
+/* Paleta Zenix: petróleo oscuro, marfil cálido, verde salvia y violeta suave. */
+:root{--ink:#18272b;--paper:#f1eee6;--accent:#c2b2ed;--muted:#aebebc;--line:#425457;--white:#f5f1e9;--teal:#365d56;--purple:#654e91}
+header{background:#18272bf5;border-bottom-color:#ffffff1d}
+.brand img{filter:none}.brand small{color:var(--accent)}
+.navlinks>a:not(.btn){color:#d0dcd9}.navlinks>a:hover{color:var(--white)}
+.hero{background:radial-gradient(ellipse at 95% 8%,#77629c33,transparent 62%),linear-gradient(125deg,#18272b 30%,#233b3d 100%)}
+.hero-top{color:#b5c9c4}.hero h1 span{color:var(--accent)}.hero-copy{color:#cbd7d2}
+.hero-bottom,.hero-bottom span:last-child{color:#bdcdc8}.textlink{border-color:#94b6ae}
+.services,.faq,.legal{background:var(--paper);color:var(--ink)}
+.services .eyebrow,.faq .eyebrow,.service-type{color:var(--teal)}
+.service summary{font-style:normal}.service summary:hover,.questions summary:hover{color:var(--purple)}
+.service-type svg{stroke:var(--purple)}.plus{color:var(--purple)}
+.service,.service:last-child,.questions details{border-color:#d4d1c7}
+.intro,.service details p,.questions p,.legal p{color:#4a5954}
+.tag{border-color:#c9d0c3;background:#e5e8de;color:#36544b}
+.process{background:linear-gradient(145deg,#263a3e,#1d2d31 68%,#252b3b)}
+.process .eyebrow,.step small{color:var(--accent)}.process .intro,.step p{color:#c2d0cc}
+.step{border-color:#617a76}
+.contact{background:linear-gradient(130deg,#e1e9df,#d6e4df);color:var(--ink)}
+.contact .eyebrow{color:var(--teal)}.contact p{color:#405650}
+.contact-links a{border-color:#77988d;color:#28534b}
+.btn{background:var(--accent);color:#24213a;border-color:var(--accent)}
+.btn:hover{background:#d7c9f8;border-color:#d7c9f8}
+.btn.outline{background:transparent;color:var(--white);border-color:#7a948e}
+.form .btn{background:#365d56;color:#fff;border-color:#365d56}.form .btn:hover{background:#294b45;border-color:#294b45}
+input,textarea,select{color:var(--ink);border-bottom-color:#829b90}
+input::placeholder,textarea::placeholder{color:#506a60}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline-color:#8264bf}
+.footer{background:#18272b}.footer p,.footer-bottom{color:#b7c8c1}
+.legal .updated{color:#52665d}.legal a{color:var(--purple)}
+.menu{border-color:#607b74}.navlinks.open{background:#23383a;border-color:#4a625d}
 </style>
 </head>
 <body>
