@@ -61,6 +61,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,t
 .app-demo .demo-link{margin-top:auto;min-height:48px;background:#365d56;border-color:#365d56;color:#fff;gap:12px}
 .app-demo .demo-link:hover{background:#294b45;border-color:#294b45}
 @media(max-width:700px){.apps-showcase{padding:64px 0}.apps-grid{grid-template-columns:1fr;gap:22px}.app-demo-body{padding:22px}.app-demo .demo-link{width:100%}}
+
+/* Apps publicadas: iconos originales, misma tarjeta y jerarquía visual. */
+@media(min-width:1100px){.apps-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.app-demo-body{padding:24px}}
+.app-demo-visual.published{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 55%,#52676c,#26393f 75%)}
+.app-demo-visual.published.mili{background:radial-gradient(ellipse at 50% 55%,#655783,#292b42 75%)}
+.app-demo-visual.published img{width:clamp(85px,10vw,116px);height:auto;aspect-ratio:1;object-fit:contain;border-radius:22px;box-shadow:0 12px 32px #101d2650}
 </style>
 </head>
 <body>
@@ -78,13 +84,20 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,t
 
 <section class="apps-showcase" id="apps" aria-labelledby="apps-title">
   <div class="shell">
-    <div class="section-head"><div class="eyebrow">Nuestras apps</div><div><h2 id="apps-title">Probá lo que<br>podemos crear.</h2><p class="intro">Explorá nuestras demos y descubrí cómo estas soluciones pueden adaptarse a tu negocio.</p></div></div>
+    <div class="section-head"><div class="eyebrow">Nuestras apps</div><div><h2 id="apps-title">Conocé lo que<br>creamos.</h2><p class="intro">Explorá nuestras demos y aplicaciones publicadas. Tecnología que resuelve necesidades reales.</p></div></div>
     <div class="apps-grid">
       <article class="app-demo">
         <div class="app-demo-visual aurora"><img src="/aurora/img/social-preview.jpg" alt="Vista previa de Estudio Aurora" loading="lazy" decoding="async"><span class="app-demo-label">Turnos online</span></div>
         <div class="app-demo-body"><h3>Estudio Aurora</h3><p>Una app para que tus clientes consulten servicios, elijan horarios y reserven turnos desde su celular.</p><div class="tags"><span class="tag">Reservas online</span><span class="tag">Servicios</span><span class="tag">Agenda digital</span></div><a class="btn demo-link" href="/aurora/" target="_blank" rel="noopener noreferrer" aria-label="Probar demo de Estudio Aurora (abre otra pestaña)">Probar demo <span aria-hidden="true">↗</span></a></div>
       </article>
-      
+      <article class="app-demo">
+        <div class="app-demo-visual published mili"><img src="assets/milibropdf-icon.webp" alt="Icono de MiLibroPDF" width="116" height="116" loading="lazy" decoding="async"><span class="app-demo-label">App Android</span></div>
+        <div class="app-demo-body"><h3>MiLibroPDF</h3><p>Leé y escuchá tus libros en PDF y EPUB, organizá tu biblioteca y retomá la lectura donde la dejaste.</p><div class="tags"><span class="tag">Lectura en voz alta</span><span class="tag">PDF y EPUB</span><span class="tag">Biblioteca</span></div><a class="btn demo-link" href="https://play.google.com/store/apps/details?id=com.josenunezapps.milibropdf" target="_blank" rel="noopener noreferrer" aria-label="MiLibroPDF en Google Play (abre otra pestaña)">Ver en Google Play <span aria-hidden="true">↗</span></a></div>
+      </article>
+      <article class="app-demo">
+        <div class="app-demo-visual published distra"><img src="assets/distraguard-icon.webp" alt="Icono de DistraGuard" width="116" height="116" loading="lazy" decoding="async"><span class="app-demo-label">Extensión Chrome</span></div>
+        <div class="app-demo-body"><h3>DistraGuard</h3><p>Reducí las distracciones en YouTube, bloqueá Shorts y personalizá el contenido que querés ver.</p><div class="tags"><span class="tag">Bloqueo de Shorts</span><span class="tag">Modo enfoque</span><span class="tag">Control de contenido</span></div><a class="btn demo-link" href="https://chromewebstore.google.com/detail/distraguard/adgjbpgkeaeeflnolcejdofnmalghkcl" target="_blank" rel="noopener noreferrer" aria-label="DistraGuard en Chrome Web Store (abre otra pestaña)">Ver en Chrome Web Store <span aria-hidden="true">↗</span></a></div>
+      </article>
     </div>
   </div>
 </section>
