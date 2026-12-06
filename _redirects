@@ -9,3 +9,9 @@
 /aurora                         https://aurora.zenix.com.ar/ 301
 /aurora/                        https://aurora.zenix.com.ar/ 301
 /aurora/*                       https://aurora.zenix.com.ar/:splat 301
+
+# Las URLs ya compartidas abren la demo oficial de Brasero Burgers.
+/demo-pedidos https://demo-burger.zenix.com.ar/ 302
+/demo-pedidos/ https://demo-burger.zenix.com.ar/ 302
+/demo-pedidos/admin https://demo-burger.zenix.com.ar/panel/ 302
+/demo-pedidos/admin/ https://demo-burger.zenix.com.ar/panel/ 302
