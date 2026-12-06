@@ -4,3 +4,8 @@
 /Sebastiancolorista/*           https://sebastiancolorista.zenix.com.ar/:splat 301
 /sebastiancolorista             https://sebastiancolorista.zenix.com.ar/ 301
 /sebastiancolorista/*           https://sebastiancolorista.zenix.com.ar/:splat 301
+
+# Estudio Aurora (demo de turnos + club) se mudó a su subdominio
+/aurora                         https://aurora.zenix.com.ar/ 301
+/aurora/                        https://aurora.zenix.com.ar/ 301
+/aurora/*                       https://aurora.zenix.com.ar/:splat 301
