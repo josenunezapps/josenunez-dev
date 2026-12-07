@@ -164,7 +164,7 @@ export async function onRequestPost(context) {
 
   const ai = context.env.AI || context.env.IA;
   if (!ai) {
-    return json({ success: true, reply: fallbackReply(message), mode: "guided", handoff: false, lead: currentProfile, actions: buildActions(currentProfile) });
+    return json({ success: true, reply: fallbackReply(message), mode: "guided", reason: "sin_binding_ia", handoff: false, lead: currentProfile, actions: buildActions(currentProfile) });
   }
 
   const siteContext = typeof body.site === "string" && Object.prototype.hasOwnProperty.call(SITE_CONTEXT, body.site) ? SITE_CONTEXT[body.site] : "";
@@ -174,10 +174,21 @@ export async function onRequestPost(context) {
   const analysisMessages = [{ role: "system", content: ANALYSIS_PROMPT }, { role: "user", content: "Estado previo:\n" + JSON.stringify(currentProfile) + "\n\nConversación:\n" + transcript }];
 
   try {
-    const [chatResult, analysisResult] = await Promise.all([
-      ai.run("@cf/meta/llama-3.1-8b-instruct-fp8", { messages: chatMessages, max_tokens: 260, temperature: 0.45 }),
-      ai.run("@cf/meta/llama-3.1-8b-instruct-fp8", { messages: analysisMessages, max_tokens: 320, temperature: 0.1 }).catch(() => null)
-    ]);
+    // Si el modelo principal falla (modelo retirado, cuota, error temporal), prueba los de respaldo.
+    const MODELS = ["@cf/meta/llama-3.1-8b-instruct-fp8", "@cf/meta/llama-3.1-8b-instruct", "@cf/meta/llama-3.2-3b-instruct"];
+    let chatResult = null, usedModel = "", lastError = null;
+    for (const model of MODELS) {
+      try {
+        chatResult = await ai.run(model, { messages: chatMessages, max_tokens: 260, temperature: 0.45 });
+        usedModel = model;
+        break;
+      } catch (err) {
+        lastError = err;
+        console.error("Zenix chat model error", model, err && err.name, err && String(err.message || "").slice(0, 200));
+      }
+    }
+    if (!usedModel) throw lastError || new Error("sin respuesta de IA");
+    const analysisResult = await ai.run(usedModel, { messages: analysisMessages, max_tokens: 320, temperature: 0.1 }).catch(() => null);
 
     const reply = clean(chatResult && chatResult.response, 1800) || fallbackReply(message);
     let profile = currentProfile;
@@ -186,8 +197,8 @@ export async function onRequestPost(context) {
 
     return json({ success: true, reply, mode: "ai", handoff: false, lead: profile, actions: buildActions(profile) });
   } catch (error) {
-    console.error("Zenix chat error", error && error.name);
-    return json({ success: true, reply: fallbackReply(message), mode: "guided", handoff: false, lead: currentProfile, actions: buildActions(currentProfile) });
+    console.error("Zenix chat error", error && error.name, error && String(error.message || "").slice(0, 200));
+    return json({ success: true, reply: fallbackReply(message), mode: "guided", reason: "error_ia", handoff: false, lead: currentProfile, actions: buildActions(currentProfile) });
   }
 }
 
