@@ -62,3 +62,8 @@
 
 
 
+
+# Panel privado de visitas: no indexar
+/visitas-2me68m/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: no-store
