@@ -67,3 +67,8 @@
 /visitas-2me68m/*
   X-Robots-Tag: noindex, nofollow, noarchive
   Cache-Control: no-store
+
+# Copia de la portada anterior (antes del sitio 3D): sin indexar
+/index-anterior-2026-12-16.html
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: no-cache
