@@ -577,7 +577,7 @@
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const TAU = Math.PI * 2, N = 90;
     const pts = Array.from({ length: N }, (_, i) => { const y = 1 - (i + .5) * 2 / N, r = Math.sqrt(1 - y * y), a = i * 2.39996; return { x: Math.cos(a) * r, y, z: Math.sin(a) * r, lat: Math.asin(y), lon: Math.atan2(Math.sin(a) * r, Math.cos(a) * r) }; });
-    const VIO = [201, 162, 75], CY = [236, 208, 134], WHITE = [255, 245, 216];
+    const VIO = [249, 115, 22], CY = [253, 170, 100], WHITE = [255, 240, 226];
     const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
     const orbs = [...root.querySelectorAll('.nexa-cv')].map(c => ({ c, ctx: c.getContext('2d'), inLauncher: !!c.closest('.zenix-chat-launcher') }));
     const fit = () => { const dpr = Math.min(3, devicePixelRatio || 1); orbs.forEach(o => { const w = o.c.clientWidth || 38; o.c.width = o.c.height = Math.round(w * dpr); o.dpr = dpr; o.css = w; }); };
@@ -587,9 +587,6 @@
     function draw(o){
       const { ctx, dpr } = o, W = o.c.width, cx = W / 2, R = W * .4;
       ctx.clearRect(0, 0, W, W);
-      const glow = ctx.createRadialGradient(cx, cx, 0, cx, cx, W * .5);
-      glow.addColorStop(0, `rgba(201,162,75,${.24 + k * .16})`); glow.addColorStop(1, 'rgba(201,162,75,0)');
-      ctx.fillStyle = glow; ctx.fillRect(0, 0, W, W);
       const cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(.45), st = Math.sin(.45);
       const amp = .06 + k * .18, P = [];
       for (const p of pts) {
