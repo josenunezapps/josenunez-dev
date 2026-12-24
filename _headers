@@ -72,3 +72,8 @@
 /index-anterior-2026-12-16.html
   X-Robots-Tag: noindex, nofollow, noarchive
   Cache-Control: no-cache
+
+# Ruta Muerta: página de descarga del juego (sin enlazar ni indexar)
+/rutamuerta/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache

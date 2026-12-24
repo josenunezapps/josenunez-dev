@@ -15,3 +15,7 @@
 /demo-pedidos/ https://demo-burger.zenix.com.ar/ 302
 /demo-pedidos/admin https://demo-burger.zenix.com.ar/panel/ 302
 /demo-pedidos/admin/ https://demo-burger.zenix.com.ar/panel/ 302
+
+# Ruta Muerta (por si se escribe con mayúsculas)
+/RutaMuerta /rutamuerta/ 302
+/Rutamuerta /rutamuerta/ 302
