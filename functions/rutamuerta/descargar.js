@@ -1,8 +1,8 @@
 // Entrega el APK de Ruta Muerta. Cloudflare Pages no acepta archivos de más de 25 MB,
 // así que está guardado en partes (rutamuerta/apk/) y acá se une en una sola descarga.
-const PARTES = ['v1-4.parte0', 'v1-4.parte1', 'v1-4.parte2'];
-const TOTAL = 53469582;
-const ETAG = '"97279438e85092674f58"';
+const PARTES = ['v1-5.parte0', 'v1-5.parte1', 'v1-5.parte2'];
+const TOTAL = 58688493;
+const ETAG = '"2631c1b4e8697f8d08d9"';
 
 const cabeceras = () => new Headers({
   'Content-Type': 'application/vnd.android.package-archive',
