@@ -1,8 +1,8 @@
 // Entrega el APK de Sniper Fin del Mundo. Cloudflare Pages no acepta archivos de más de 25 MB,
 // así que está guardado en partes (juegos/sniper-fin-del-mundo/apk/) y acá se une en una sola descarga.
-const PARTES = ['v1-0.parte0', 'v1-0.parte1'];
-const TOTAL = 23292148;
-const ETAG = '"6834834c1ca12b2323fe"';
+const PARTES = ['v1-1.parte0', 'v1-1.parte1'];
+const TOTAL = 34589280;
+const ETAG = '"6335f1af07f06bdccde7"';
 
 const cabeceras = () => new Headers({
   'Content-Type': 'application/vnd.android.package-archive',
