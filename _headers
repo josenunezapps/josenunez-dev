@@ -77,3 +77,9 @@
 /juegos/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache
+
+# Descarga directa del APK de PenguiRun
+/juegos/penguirun/PenguiRun.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="PenguiRun.apk"
+  X-Robots-Tag: noindex
