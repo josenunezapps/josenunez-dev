@@ -73,7 +73,7 @@
   X-Robots-Tag: noindex, nofollow, noarchive
   Cache-Control: no-cache
 
-# Ruta Muerta: página de descarga del juego (sin enlazar ni indexar)
-/rutamuerta/*
+# Juegos: páginas de descarga (sin enlazar ni indexar)
+/juegos/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache

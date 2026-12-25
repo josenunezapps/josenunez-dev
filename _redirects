@@ -16,6 +16,6 @@
 /demo-pedidos/admin https://demo-burger.zenix.com.ar/panel/ 302
 /demo-pedidos/admin/ https://demo-burger.zenix.com.ar/panel/ 302
 
-# Ruta Muerta (por si se escribe con mayúsculas)
-/RutaMuerta /rutamuerta/ 302
-/Rutamuerta /rutamuerta/ 302
+# Juegos (por si se escribe con mayúscula)
+/Juegos /juegos/ 302
+/Juegos/ /juegos/ 302
