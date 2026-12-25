@@ -1,6 +1,6 @@
 // Tabla mundial de la "Marea del día" del juego Bajamar.
 // Guarda: día, versión del mapa, un código al azar creado por la app, el apodo elegido y el mejor puntaje.
-// No guarda IP, correo ni ubicación. Usa la base D1 "zenix-juegos", conectada al proyecto de Pages con el nombre JUEGOS.
+// No guarda IP, correo ni ubicación. Usa la base D1 que esté conectada al proyecto de Pages con el nombre JUEGOS, en la tabla bajamar_tabla (se crea sola).
 const TOPE = 40000, DIAS_GUARDADOS = 60;
 const CABECERAS = {
   'Content-Type': 'application/json; charset=UTF-8',
