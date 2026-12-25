@@ -1,6 +1,6 @@
 // Tabla mundial de la "Marea del día" del juego Bajamar.
 // Guarda: día, versión del mapa, un código al azar creado por la app, el apodo elegido y el mejor puntaje.
-// No guarda IP, correo ni ubicación. Usa la base D1 "VISITAS" del sitio, en su propia tabla (bajamar_tabla).
+// No guarda IP, correo ni ubicación. Usa la base D1 "zenix-juegos", conectada al proyecto de Pages con el nombre JUEGOS.
 const TOPE = 40000, DIAS_GUARDADOS = 60;
 const CABECERAS = {
   'Content-Type': 'application/json; charset=UTF-8',
@@ -43,14 +43,14 @@ async function leer(db, dia, ver, id) {
 export const onRequestOptions = () => new Response(null, { status: 204, headers: { ...CABECERAS, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type' } });
 
 export async function onRequestGet({ request, env }) {
-  if (!env.VISITAS) return json({ ok: false, error: 'sin_base' }, 503);
+  if (!env.JUEGOS) return json({ ok: false, error: 'sin_base' }, 503);
   const u = new URL(request.url), dia = Number(u.searchParams.get('dia')), ver = Number(u.searchParams.get('v')) || 14;
   if (!diaValido(dia)) return json({ ok: false, error: 'dia' }, 400);
-  try { await crear(env.VISITAS); return json(await leer(env.VISITAS, dia, ver)); } catch (e) { console.error('tabla', e && e.message); return json({ ok: false }, 500); }
+  try { await crear(env.JUEGOS); return json(await leer(env.JUEGOS, dia, ver)); } catch (e) { console.error('tabla', e && e.message); return json({ ok: false }, 500); }
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.VISITAS) return json({ ok: false, error: 'sin_base' }, 503);
+  if (!env.JUEGOS) return json({ ok: false, error: 'sin_base' }, 503);
   if (frenado(request)) return json({ ok: false, error: 'espera' }, 429);
   let b;
   try { const t = await request.text(); if (t.length > 600) return json({ ok: false }, 413); b = JSON.parse(t); } catch (e) { return json({ ok: false }, 400); }
@@ -60,7 +60,7 @@ export async function onRequestPost({ request, env }) {
   const apodo = String(b.apodo || '').normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
   if (b.apodo !== undefined && (apodo.length < 2 || PROHIBIDO.test(apodo))) return json({ ok: false, error: 'apodo' });
   try {
-    const db = env.VISITAS;
+    const db = env.JUEGOS;
     await crear(db);
     const pts = Number(b.pts);
     if (!b.prueba && hayId && apodo && Number.isInteger(pts) && pts > 0 && pts <= TOPE) {
