@@ -1,8 +1,8 @@
 // Entrega el APK de Volante Austral. Cloudflare Pages no acepta archivos de más de 25 MB,
 // así que está guardado en partes (juegos/volante-austral/apk/) y acá se une en una sola descarga.
-const PARTES = ['v1-2.parte0', 'v1-2.parte1'];
-const TOTAL = 35007802;
-const ETAG = '"f4e876bc296f57cd1334"';
+const PARTES = ['v1-3.parte0', 'v1-3.parte1'];
+const TOTAL = 35011898;
+const ETAG = '"ac27fce46227a6f4c26a"';
 
 const cabeceras = () => new Headers({
   'Content-Type': 'application/vnd.android.package-archive',
