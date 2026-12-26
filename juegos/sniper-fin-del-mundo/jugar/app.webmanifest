@@ -1,0 +1,1 @@
+{"name": "Sniper Fin del Mundo", "short_name": "Sniper", "start_url": "./", "scope": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#0d0c0b", "theme_color": "#0d0c0b", "lang": "es-AR", "icons": [{"src": "../img/icono.png", "sizes": "192x192", "type": "image/png"}]}
