@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Sniper Fin del Mundo</title>
+<meta name="description" content="Juego de francotirador en 3D para jugar en el navegador, en el celular o en la PC.">
+<meta name="theme-color" content="#0d0c0b"><link rel="icon" href="../img/icono.png"><link rel="apple-touch-icon" href="../img/icono.png"><link rel="manifest" href="app.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Sniper Fin del Mundo"><meta property="og:description" content="Juego de francotirador en 3D. Se juega en el navegador."><meta property="og:type" content="website"><meta property="og:url" content="https://zenix.com.ar/juegos/sniper-fin-del-mundo/jugar/"><meta property="og:image" content="https://zenix.com.ar/juegos/sniper-fin-del-mundo/img/rifle.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+@font-face{font-family:'Barlow Condensed';font-weight:500;font-display:swap;src:url(f/barlow-condensed-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(f/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(f/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+
+:root{color-scheme:dark;--ink:#f1ede4;--line:rgba(241,237,228,.34);--red:#d8402b;--dark:rgba(14,13,12,.58)}
+*{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0d0c0b;color:var(--ink);font:500 16px/1.4 'Barlow Condensed',system-ui,sans-serif;touch-action:none}
+[hidden]{display:none!important}
+#game{position:fixed;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0;overflow:hidden}
+#gl,#look{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--dark);border-radius:6px;touch-action:none}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#hud{position:absolute;inset:0;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);text-shadow:0 1px 3px #000}
+#hud button{pointer-events:auto;font-weight:600;text-shadow:0 1px 2px #000}#hud button.dn{background:rgba(241,237,228,.28)}
+#info{position:absolute;left:max(14px,env(safe-area-inset-left));top:10px;font-size:17px;font-weight:600;line-height:1.3}
+#info small{font-size:14px;font-weight:500;opacity:.85;display:block}
+.b{width:128px;height:5px;background:rgba(0,0,0,.5);border-radius:3px;overflow:hidden;margin-top:5px}.b i{display:block;height:100%;width:100%}#hpb{background:#e9e3d6}#airb{background:#8fc1de}
+#windA{display:inline-block;width:20px;text-align:center}
+#tr{position:absolute;right:max(14px,env(safe-area-inset-right));top:10px;display:flex;gap:8px;align-items:center}
+#pause{width:46px;height:44px;font-size:15px}
+#heat{color:#ffb3a6;font-weight:600;opacity:0}
+#fire{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:24px;width:96px;height:96px;border-radius:50%!important;background:rgba(200,52,34,.62)!important;border:2px solid rgba(255,220,210,.6)!important;font-size:20px;font-weight:700!important}
+#scope{position:absolute;right:calc(max(20px,env(safe-area-inset-right)) + 110px);bottom:30px;width:76px;height:76px;border-radius:50%}
+#rel{position:absolute;right:max(26px,env(safe-area-inset-right));bottom:134px;height:44px;padding:0 14px}
+#air{position:absolute;left:max(20px,env(safe-area-inset-left));bottom:24px;width:96px;height:96px;border-radius:50%;line-height:1.05;visibility:hidden}
+#duck{position:absolute;left:max(20px,env(safe-area-inset-left));bottom:134px;height:46px;padding:0 14px}
+#zoom{position:absolute;right:calc(max(20px,env(safe-area-inset-right)) + 112px);bottom:118px;display:flex;gap:6px;align-items:center;visibility:hidden}#zoom button{width:46px;height:44px;font-size:22px}#zm{min-width:46px;text-align:center;font-weight:600}
+.sc #air,.sc #zoom{visibility:visible}
+#ammo{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:4px;align-items:flex-end}#ammo i{width:7px;height:26px;border-radius:4px 4px 1px 1px;background:linear-gradient(#b9763f 36%,#d3ad55 37%,#b48f3c)}#ammo i.x{background:rgba(241,237,228,.16)}#ammo b{margin-left:8px;font-size:20px;line-height:1}
+#rngb{position:absolute;left:50%;bottom:52px;transform:translateX(88px);font-weight:600;font-size:18px;color:#ffd9b8}
+#mk{position:absolute;inset:0;overflow:hidden}#mk div{position:absolute;left:0;top:0;width:0;height:0;--c:#ff5a40}#mk i{position:absolute;left:-7px;top:-19px;border:7px solid transparent;border-top:10px solid var(--c);border-bottom:0;transform-origin:7px 5px;filter:drop-shadow(0 1px 1px #000)}#mk .out i{top:-5px;left:-7px}#mk b{position:absolute;bottom:21px;left:-60px;width:120px;text-align:center;font-size:14px;font-weight:600;line-height:1;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000}#mk .out b{bottom:12px}#mk .oc{opacity:.5}#mk .civ{--c:#6fc6ff}#mk .must{--c:#ffc83d}#mk .side{--c:#cfcac0}#mk .hot i{animation:hot .3s infinite alternate}@keyframes hot{to{border-top-color:#fff;filter:drop-shadow(0 0 6px #ff5a40)}}
+#hud #therm.on{background:#f1ede4;color:#14110f;text-shadow:none}#find,#therm{height:44px;padding:0 14px}
+#dot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border:1.5px solid rgba(255,255,255,.75);border-radius:50%}#dot.yes{border-color:#ff4a30;background:rgba(255,74,48,.35)}#dot.no{border-color:#7fd0ff}
+#toast{position:absolute;top:15%;left:50%;transform:translateX(-50%);max-width:min(560px,74%);text-align:center;font-size:19px;font-weight:600;line-height:1.25;opacity:0;transition:opacity .25s;text-wrap:balance}#toast.on{opacity:1}
+#skip{display:none;position:absolute;right:20px;bottom:18px;height:44px;padding:0 18px}
+.cine #hud>*:not(#toast):not(#skip):not(#sub):not(#ttl){visibility:hidden!important}.cine #skip{display:block}
+.pn{position:absolute;inset:0;overflow-y:auto;touch-action:pan-x pan-y;padding:max(20px,env(safe-area-inset-top)) max(26px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px;background:linear-gradient(90deg,rgba(13,12,11,.88),rgba(13,12,11,.62) 60%,rgba(13,12,11,.4))}
+.pn>*{flex-shrink:0}.pn>:first-child{margin-top:auto}.pn>:last-child{margin-bottom:auto}
+h1{font-size:clamp(38px,8vh + 14px,68px);line-height:.95;font-weight:700}h2{font-size:clamp(30px,8vh,48px);line-height:1;font-weight:700}
+.pn p{max-width:56ch;font-size:17px;opacity:.9}
+.pn header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;width:100%}.pn h1{font-size:clamp(30px,8.5vh,54px)}.wal{text-align:right;white-space:nowrap}#cash{font-size:26px;font-variant-numeric:tabular-nums;color:#ffd9a0}#cashm{font-size:15px;margin-right:12px;color:#ffc9a3}
+#menu>:first-child{margin-top:0}#menu>:last-child{margin-bottom:0}#tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);width:100%}#tabs button{border:0;background:none;border-radius:0;min-height:44px;padding:0 16px;font-size:19px;font-weight:600;opacity:.7;touch-action:manipulation;border-bottom:3px solid transparent}#tabs button.on{opacity:1;border-bottom-color:var(--red)}
+.pn section{display:flex;flex-direction:column;gap:12px;width:100%}#plc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#plc button{height:84px;background-size:cover;background-position:center;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 10px;touch-action:pan-x pan-y;text-shadow:0 1px 3px #000}#plc b{font-size:18px;line-height:1.05}#plc span{font-size:14px;opacity:.9}#plc button.on{outline:2px solid var(--ink);outline-offset:-2px}
+.cards,.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:10px}.cards button,.shop button{text-align:left;padding:11px 13px;touch-action:pan-x pan-y;display:flex;flex-direction:column;justify-content:flex-start;background:rgba(20,18,16,.72)}.cards b,.shop b{font-size:21px;line-height:1.1;font-weight:700}.cards span{font-size:14px;color:#ffc9a3}.cards em,.shop em{font-style:normal;font-size:15px;line-height:1.25;opacity:.88;margin-top:4px}
+.shop i{font-style:normal;font-size:14px;color:#ffc9a3}.shop .pr{margin-top:auto;padding-top:8px;font-weight:700;font-size:17px}.shop .on{border-color:var(--ink);background:rgba(58,50,42,.8)}.shop .no .pr{opacity:.55}h3{font-size:22px;line-height:1;margin-top:4px}
+.two{display:flex;gap:10px 60px;flex-wrap:wrap}#epay dd{color:#ffd9a0}.tt{border-top:1px solid var(--line);padding-top:4px}#opt,#obx{display:flex;flex-direction:column;gap:12px}
+#clock{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:38px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}#mask{position:absolute;top:62px;left:max(14px,env(safe-area-inset-left));margin-top:26px;font-size:16px;font-weight:600;color:#a9e0a0}
+.net #toast{top:112px!important}#tr2{position:absolute;right:max(14px,env(safe-area-inset-right));top:62px;display:flex;gap:8px}#tr2 button{height:40px;padding:0 14px}
+#sub{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:min(520px,52%);text-align:center;font-size:18px;font-weight:600;line-height:1.25;opacity:0;transition:opacity .2s;text-wrap:balance}#sub.on{opacity:1}#sub b{color:#a9d3ea;font-weight:700;margin-right:4px}#sub.z b{color:#ff8a70}
+#ttl{position:absolute;left:max(26px,env(safe-area-inset-left));bottom:22%;visibility:visible!important}#ttl b{display:block;font-size:clamp(38px,12vh,72px);line-height:.95}#ttl span{font-size:19px;font-weight:600}.cine #sub,.cine #ttl{visibility:visible!important}
+#gui{position:absolute;top:62px;left:50%;transform:translateX(-50%);width:min(430px,46%);background:rgba(13,12,11,.82);border:1px solid var(--line);border-radius:6px;padding:9px 14px;font-size:18px;font-weight:600;line-height:1.25;text-align:center;text-wrap:balance;text-shadow:none}#gui small{display:block;font-size:14px;color:#ffc9a3}
+.hl{animation:hl 1s infinite alternate}@keyframes hl{to{box-shadow:0 0 0 5px rgba(255,217,160,.85)}}@media(prefers-reduced-motion:reduce){.hl{animation:none;box-shadow:0 0 0 4px #ffd9a0}}
+#joy,#drn{display:none}.dron #joy{display:block;position:absolute;left:max(26px,env(safe-area-inset-left));bottom:26px;width:124px;height:124px;border-radius:50%;border:1px solid var(--line);background:rgba(14,13,12,.4);pointer-events:auto;touch-action:none}#joy i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(241,237,228,.45)}.dron #drn{display:block;position:absolute;left:50%;transform:translateX(-50%);bottom:18px;font-size:18px;font-weight:600}
+.dron #fire,.dron #scope,.dron #rel,.dron #air,.dron #duck,.dron #zoom,.dron #ammo,.dron #find,.dron #therm,.dron #mvb,.dron #mrk{display:none!important}
+#mk .tg b{color:#a9e0a0}#mk .pg{--c:#a9e0a0}
+#camp{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}#camp button{text-align:left;padding:9px 16px;touch-action:pan-x pan-y;background:rgba(20,18,16,.72);max-width:340px}#camp .go{background:var(--red);border-color:transparent}#camp b{display:block;font-size:20px;line-height:1.1}#camp em{font-style:normal;font-size:15px;line-height:1.2;opacity:.92}.tot{margin-left:auto;align-self:center;font-size:18px;font-weight:600}
+i.y,.stars i,.cards u i{display:inline-block;width:17px;height:17px;background:rgba(241,237,228,.22);clip-path:polygon(50% 2%,62% 37%,98% 37%,69% 58%,80% 95%,50% 72%,20% 95%,31% 58%,2% 37%,38% 37%);vertical-align:-2px}i.y,.stars i.y,.cards u i.y{background:#ffd06a}.tot i{margin-right:7px}
+.cards u{text-decoration:none;display:flex;gap:3px;margin-top:4px}.cards u i{width:15px;height:15px}.cards .lk{opacity:.55}.stars{display:flex;flex-direction:column;gap:5px;font-size:17px}.stars div{opacity:.8}.stars div.y{opacity:1}.stars i{margin-right:9px}#bs{font-size:16px;color:#ffc9a3}.bcol{display:grid;grid-template-columns:1.15fr 1fr;gap:10px 36px;max-width:780px}.bcol p{margin:0 0 10px}.bcol h3{margin:0 0 8px}#bps button{padding-left:14px!important}#bps{display:flex;flex-direction:column;gap:6px}#bps button{width:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.15;min-height:46px!important;padding-top:4px;padding-bottom:4px}#brief>.row:last-child{position:sticky;bottom:-2px;padding:6px 0;z-index:2}#bps small{font-size:14px;opacity:.8;font-weight:500}#bps .on{outline:2px solid var(--ink);outline-offset:-2px;background:rgba(58,50,42,.85)}
+.pc button[data-tecla]::after{content:attr(data-tecla);display:inline-block;margin-left:7px;font-size:13px;font-weight:500;opacity:.72}.pc #fire::after,.pc #scope::after,.pc #air::after{display:block;margin:1px 0 0}.pc.dron #joy{display:none}.pc #pause::after{display:inline-block}.pc #pause{width:auto;padding:0 12px;white-space:nowrap}#app{display:inline-flex;align-items:center;color:inherit;border-radius:6px;background:var(--red);padding:0 18px;min-height:44px;font-weight:600;text-decoration:none}#ammo.many{gap:3px}#ammo.many i{width:5px;height:22px}#dot.ob{border-color:#ffb340;background:rgba(255,179,64,.3)}#mk .sus{--c:#ffd23d}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row button,.row label{min-height:46px;padding:0 18px;font-weight:600;touch-action:manipulation}.row .go{background:var(--red);border-color:transparent}.row label{display:flex;align-items:center;gap:10px;padding:0}
+dl{display:grid;grid-template-columns:auto auto;gap:4px 34px;justify-content:start;font-size:19px}dd{font-weight:700;margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.pn small{font-size:13px;opacity:.7;max-width:80ch;line-height:1.35;display:block}
+#load{position:absolute;inset:0;background:#0d0c0b;display:grid;place-content:center;gap:14px;justify-items:center;text-align:center;padding:20px}#load .b{width:220px;margin:0}#bar{background:var(--red);width:0;transition:width .3s}
+</style></head><body>
+<div id="game"><canvas id="gl"></canvas><div id="look"></div>
+<div id="hud" hidden>
+ <div id="info"><span id="mname"></span> · <span id="foes"></span><small>Viento <span id="windA">➜</span> <span id="windv"></span></small><div class="b"><i id="hpb"></i></div><div class="b"><i id="airb"></i></div></div>
+ <div id="tr"><span id="heat">Te ubicaron</span><button id="find" data-tecla="E">Buscar</button><button id="therm" data-tecla="T">Térmica</button><button id="pause" data-tecla="P" aria-label="Pausa">❚❚</button></div>
+ <div id="mk"></div><div id="dot" hidden></div><div id="rngb" hidden><span id="rng"></span></div><div id="toast" role="status"></div><div id="clock" hidden></div><div id="mask" hidden></div><div id="sub" role="status"></div><div id="ttl" hidden></div><div id="gui" role="status" hidden></div><div id="drn"></div><div id="joy"><i></i></div>
+ <div id="tr2"><button id="mrk" hidden>Marcar</button><button id="mvb" data-tecla="V">Puesto</button><button id="drb" data-tecla="G">Dron</button></div>
+ <button id="duck" data-tecla="C">Agacharse</button><button id="air" data-tecla="Shift">Aguantar<br>aire</button>
+ <button id="fire" data-tecla="Clic">Fuego</button><button id="scope" data-tecla="Clic der.">Mira</button><button id="rel" data-tecla="R">Recargar</button>
+ <div id="zoom"><button id="zout" aria-label="Menos aumento">−</button><span id="zm"></span><button id="zin" aria-label="Más aumento">+</button></div>
+ <div id="ammo"></div><button id="skip" data-tecla="Espacio">Saltar</button>
+</div>
+<div id="menu" class="pn" hidden><header><h1>Sniper Fin del Mundo</h1><div class="wal"><span id="cashm" role="status"></span><b id="cash"></b></div></header>
+ <nav id="tabs"><button data-t="mis">Misiones</button><button data-t="arm">Armería</button><button data-t="mod">Modos</button><button data-t="aju">Ajustes</button></nav>
+ <section id="t_mis"><div id="camp"></div><div id="plc"></div><div id="list" class="cards"></div></section>
+ <section id="t_arm" hidden></section>
+ <section id="t_mod" hidden><div id="modl" class="cards"></div></section>
+ <section id="t_aju" hidden><div id="oby"><div id="opt"><div class="row"><button id="gy1"></button><button id="mks"></button><button id="asst"></button><button id="mute"></button><button id="qual"></button></div><div class="row"><label>Sensibilidad <input id="sens" type="range" min=".4" max="2.2" step=".05"></label><label>Giroscopio <input id="gsens" type="range" min=".3" max="2.5" step=".05"></label></div><p id="gn1" hidden></p><p id="qnote" hidden>El cambio de gráficos se aplica al volver a abrir el juego.</p></div></div><div class="row"><button id="full">Pantalla completa</button><button id="sitio">Volver a la página</button></div>
+ <p>Arrastrá para apuntar, abrí la mira, mantené Aguantar aire y tirá. Buscar te lleva al próximo enemigo y Térmica los muestra en blanco. El círculo marca dónde va a pegar la bala.</p>
+ <small>En PC: clic para tomar el mouse, clic dispara, clic derecho mira, rueda aumento, Shift aire, C agacharse, R recargar, E buscar, T térmica, G dron, V cambiar de puesto. Recursos libres: modelos, texturas y cielos de Poly Haven (CC0); personas y movimientos de Microsoft Rocketbox (MIT); disparos de The Free Firearm Sound Library (CC0); voces y ambiente de OpenGameArt (CC0); motor three.js (MIT).</small></section></div>
+<div id="pausa" class="pn" hidden><h2>Pausa</h2><div class="row"><button class="go" id="resume">Seguir</button><button id="again">Reiniciar</button><button id="wnd" hidden></button><button id="quit">Salir al menú</button></div><div id="obx"></div></div>
+<div id="end" class="pn" hidden><h2 id="etitle"></h2><p id="emsg"></p><div id="est" class="stars"></div><div class="two"><dl id="estats"></dl><dl id="epay"></dl></div><div class="row"><button class="go" id="next">Siguiente misión</button><button id="retry">Repetir</button><button id="rep" hidden>Ver mejor tiro</button><button id="share" hidden>Compartir video</button><button id="tomenu">Menú</button></div></div>
+<div id="brief" class="pn" hidden><h2 id="bt"></h2><span id="bs"></span><div class="bcol"><div><p id="bb"></p><div id="bst" class="stars"></div></div><div><h3>¿Desde dónde tirás?</h3><div id="bps"></div></div></div><div class="row"><button class="go" id="bgo">Empezar</button><button id="bbk">Volver</button></div></div>
+<div id="red" class="pn" hidden><h2>De a dos por wifi</h2><p id="rst" role="status"></p><div class="row"><button class="go" id="rho">Crear partida</button><button id="rjo">Unirme</button><a id="app" href="../descargar" download="SniperFinDelMundo.apk">Descargar la app</a><button id="rcl">Volver</button></div></div>
+<div id="load"><h1 id="lt">Sniper Fin del Mundo</h1><div class="b"><i id="bar"></i></div><p id="lmsg">Descargando el juego (25 MB). La próxima vez abre mucho más rápido.</p></div>
+</div>
+<script>window.WEB=1;
+if(!(window.HTMLScriptElement&&HTMLScriptElement.supports&&HTMLScriptElement.supports('importmap')&&window.DecompressionStream))document.getElementById('lmsg').textContent='Este navegador es muy viejo para el juego. Actualizalo y probá de nuevo.';
+if(!document.documentElement.requestFullscreen)document.getElementById('full').hidden=true;
+document.getElementById('sitio').onclick=function(){location.href='../'};
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+<script type="importmap">{"imports":{"three":"./vce4924e712/three.module.min.js"}}</script>
+<script type="module" src="vce4924e712/game.js"></script>
+</body></html>
