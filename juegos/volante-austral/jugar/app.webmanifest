@@ -1,0 +1,1 @@
+{"name": "Volante Austral", "short_name": "Volante Austral", "lang": "es-AR", "start_url": "./", "scope": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#0f3d2b", "theme_color": "#0f3d2b", "icons": [{"src": "icono.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}
