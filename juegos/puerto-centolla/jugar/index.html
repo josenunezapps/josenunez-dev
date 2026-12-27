@@ -78,6 +78,14 @@ svg{display:block}
 
 <script src="a/three-0.160.0.min.js"></script>
 <script>
+{ // si algo impide arrancar, avisar en vez de quedar en "Cargando"
+ const no=t=>{document.getElementById('play').textContent='No se pudo abrir';document.getElementById('how').textContent=t};
+ let gl=null;try{const c=document.createElement('canvas');gl=c.getContext('webgl2')||c.getContext('webgl');gl?.getExtension('WEBGL_lose_context')?.loseContext()}catch{}
+ if(!window.THREE)no('Faltó bajar una parte del juego. Revisá tu conexión y volvé a cargar la página.');
+ else if(!gl)no('Este navegador no tiene gráficos 3D activados. Probá con Chrome actualizado.');
+}
+</script>
+<script>
 {
 const $=i=>document.getElementById(i), T=THREE, R=Math.random, PI=Math.PI;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, hyp=Math.hypot;
