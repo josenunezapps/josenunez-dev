@@ -110,5 +110,6 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}button:focus-visible{o
 #msg{bottom:calc(92px + var(--sb));font-size:24px}
 </style><div id="vig"></div>
 <script type="importmap">{"imports":{"three":"./p1/lib/three.js","three/addons/":"./p1/lib/addons/"}}</script>
+<script>{const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))document.getElementById('play').textContent='Este navegador no puede mostrar 3D';addEventListener('error',e=>{if(e.target.tagName==='SCRIPT')document.getElementById('play').textContent='No se pudo cargar. Recargá la página.'},true)}</script>
 <script type="module" src="juego.js"></script>
 </body></html>
