@@ -33,4 +33,4 @@ let aviso; addEventListener('beforeinstallprompt', e => { e.preventDefault(); av
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) listo(() => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
 // ---- navegadores sin WebGL 2
-if (!document.createElement('canvas').getContext('webgl2')) { const b = $('#empezar'); b.textContent = 'Este navegador no puede mostrar 3D'; }
+if (!document.createElement('canvas').getContext('webgl2')) { const b = $('#empezar'); b.textContent = 'Este navegador no puede mostrar 3D'; const ap = $('#app').style; ap.width = '100vw'; ap.height = '100vh'; }
