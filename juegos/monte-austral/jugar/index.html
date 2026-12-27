@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Monte Austral</title>
+<meta name="description" content="Manejá cosechadoras, camiones y helicópteros en los montes del sur. Juego 3D gratis, sin descargar nada.">
+<meta name="theme-color" content="#10180f"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Monte Austral">
+<meta property="og:type" content="website"><meta property="og:title" content="Monte Austral"><meta property="og:description" content="Juego 3D de máquinas forestales. Jugalo en el navegador.">
+<meta property="og:url" content="https://zenix.com.ar/juegos/monte-austral/jugar/">
+<meta property="og:image" content="https://zenix.com.ar/juegos/monte-austral/img/talar.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+:root{--p:#10180fcc;--t:#f3f1e8;--a:#ffae1a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:#9db4c0;color:var(--t);font-family:system-ui,sans-serif;touch-action:none}
+canvas{display:block}
+button{font:700 14px system-ui,sans-serif;color:var(--t);background:var(--p);border:2px solid #ffffff44;border-radius:14px;padding:10px 14px;touch-action:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#hud{position:fixed;top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.box{background:var(--p);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.5}
+.box b{color:var(--a);font-variant-numeric:tabular-nums}
+#top{display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+#top button{padding:7px 10px;font-size:12px}
+#msg{position:fixed;z-index:2;left:50%;top:27%;transform:translateX(-50%);background:var(--p);padding:8px 14px;border-radius:20px;font-size:14px;text-align:center;width:max-content;max-width:90vw;pointer-events:none}
+#bar{position:fixed;left:50%;top:32%;transform:translateX(-50%);width:180px;height:10px;background:var(--p);border-radius:6px;overflow:hidden;display:none}
+#bar i{display:block;height:100%;width:0;background:var(--a)}
+</style>
+<div id="hud">
+  <div class="box"><b id="day"></b><br><span id="lab">Entregados</span> <b id="nlog">0/12</b><br>En camión <b id="ntr">0</b><br>Plata <b id="pts">$0</b><br>Tiempo <b id="time">0:00</b><br><span id="fuel"></span><br><span id="goal"></span></div>
+  <div id="top"><button id="bShop">Taller</button><button id="bRide">Vehículos</button><button id="bMiss">Misiones</button><button id="bCam">Cámara</button><button id="bMenu">Menú</button></div>
+</div>
+<style>#map{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(86px + env(safe-area-inset-right));width:104px;height:104px;border-radius:50%;border:2px solid #ffffff55;background:#10180fcc;touch-action:none}
+#bHorn{width:130px;display:none}</style>
+<canvas id="map" width="224" height="224" aria-label="Mapa"></canvas>
+<div id="msg">Cargando el monte…</div>
+<style>
+#shop{position:fixed;left:0;right:0;bottom:0;height:56%;background:#10180ff2;border-radius:18px 18px 0 0;z-index:4;display:none;flex-direction:column;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+@media (orientation:landscape){#shop{left:auto;top:0;height:100%;width:min(390px,55%);border-radius:18px 0 0 18px}}
+#shop header{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+#shop header b{color:var(--a);font-size:20px}
+#tabs{display:flex;gap:6px;margin:8px 0}#tabs button{flex:1;padding:8px}
+#shop .on{background:#c9780a;border-color:#fff}
+#panel{overflow-y:auto;flex:1;touch-action:pan-y;font-size:13px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #ffffff22;padding:9px 0}
+.item button{min-width:96px;flex:none}.item button:disabled{opacity:.45}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.sw button{width:36px;height:36px;padding:0;border-radius:50%}.sw button.on{border-width:4px}
+.sw button.txt{width:auto;height:auto;border-radius:12px;padding:8px 12px}
+#panel input{width:100%;padding:10px;border-radius:10px;border:2px solid #ffffff44;background:#0006;color:var(--t);font-size:16px;-webkit-user-select:text;user-select:text;margin:6px 0 12px}
+</style>
+<div id="shop"><header><span>Taller · <b id="cash"></b></span><button id="bClose">Volver al monte</button></header>
+<div id="tabs"><button data-t="maq">Máquinas</button><button data-t="mej">Mejoras</button><button data-t="per">Personalizar</button><button data-t="ase">Aserradero</button><button data-t="equ">Equipo</button></div><div id="panel"></div></div>
+<div id="bar"><i></i></div>
+
+<style>
+.joy{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:#10180f66;border:2px solid #ffffff44;touch-action:none}
+.joy i{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#f3f1e8cc;pointer-events:none}
+.joy span{position:absolute;top:-20px;width:100%;text-align:center;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000}
+#jl{left:calc(14px + env(safe-area-inset-left))}
+#jr{right:calc(14px + env(safe-area-inset-right))}
+#acts{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(166px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+#bAct{background:#c9780add;width:130px;height:60px;font-size:17px}
+#bTool,#bTurbo,#bTruck{width:130px}#bTruck{background:#23612fee}
+</style>
+<style>
+.pad{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));display:none;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:4px;touch-action:none}
+.pad b,.truckpad b{display:flex;align-items:center;justify-content:center;background:#10180fbb;border:2px solid #ffffff55;border-radius:14px;font-size:22px;touch-action:none}
+.pad b.on,.truckpad b.on{background:#c9780a;border-color:#fff}
+.pad span{grid-row:1;grid-column:1;align-self:end;font-size:11px;font-weight:700;text-shadow:0 1px 3px #000}
+#pl,#tl{left:calc(10px + env(safe-area-inset-left))}#pr,#tr{right:calc(10px + env(safe-area-inset-right))}
+.pad [data-k$="up"]{grid-column:2;grid-row:1}.pad [data-k$="left"]{grid-column:1;grid-row:2}.pad [data-k$="down"]{grid-column:2;grid-row:2}.pad [data-k$="right"]{grid-column:3;grid-row:2}
+.truckpad{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));display:none;gap:8px;touch-action:none;align-items:flex-end}
+.truckpad b{width:80px;height:92px;font-size:30px}
+.truckpad [data-k="brake"]{width:76px;height:80px;font-size:13px;background:#8f2418dd}.truckpad [data-k="gas"]{width:92px;height:116px;font-size:13px;background:#23612fee}
+.truckpad [data-k="brake"].on,.truckpad [data-k="gas"].on{background:#c9780a}
+#bGear{width:130px}
+</style>
+<div class="pad" id="pl"><span>Manejar</span><b data-k="d-up">▲</b><b data-k="d-left">◀</b><b data-k="d-down">▼</b><b data-k="d-right">▶</b></div>
+<div class="pad" id="pr"><span>Brazo</span><b data-k="a-up">▲</b><b data-k="a-left">◀</b><b data-k="a-down">▼</b><b data-k="a-right">▶</b></div>
+<div class="truckpad" id="tl"><b data-k="s-left">◀</b><b data-k="s-right">▶</b></div>
+<div class="truckpad" id="tr"><b data-k="brake">FRENO</b><b data-k="gas">ACELERAR</b></div>
+<div class="joy" id="jl"><span>Manejar</span><i></i></div>
+<div class="joy" id="jr"><span>Brazo</span><i></i></div>
+<div id="acts"><button id="bHorn">Bocina</button><button id="bGear" style="display:none">Marcha: adelante</button><button id="bTruck" style="display:none">Subir al camión</button><button id="bTurbo">Turbo no</button><button id="bTool">Cabezal: sierra</button><button id="bAct">CORTAR</button></div>
+
+<style>
+.ov{position:fixed;inset:0;background:#0b120bdd;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5;overflow:auto}
+.card{max-width:420px;line-height:1.5;font-size:14px}
+.card h1{font-size:30px;color:var(--a);margin-bottom:8px}
+.card ol{margin:10px 0 10px 20px}
+.card button{background:#c9780a;width:100%;margin-top:10px;font-size:17px}
+</style>
+<style>
+.home #hud,.home #acts,.home .pad,.home .truckpad,.home .joy,.home #map,.home #msg,.home #bar{display:none!important}
+#start{background:linear-gradient(#0b120b99,#0b120b22 30%,#0b120b33 48%,#0b120bee 78%);flex-direction:column;justify-content:space-between;align-items:center;padding:calc(22px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+#start .ttl{text-align:center;text-shadow:0 2px 14px #000c}
+#start h1{font:900 clamp(38px,11.5vw,66px)/.95 system-ui,sans-serif;letter-spacing:-.03em;color:#fff}
+#start .st{display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:14px;font-weight:700}
+#start .st b{color:var(--a)}
+#start .mn{width:100%;max-width:400px;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#start .mn button{padding:13px;font-size:15px;background:#10180fd9}
+#start #go{grid-column:1/-1;background:#c9780a;font-size:21px;padding:14px;display:flex;flex-direction:column;gap:2px;align-items:center}
+#start #go span{font-size:13px;font-weight:500}
+#hNext{grid-column:1/-1;text-align:center;font-size:13px;line-height:1.4;min-height:1.4em}
+.menu{width:100%;max-width:400px;display:flex;flex-direction:column;gap:9px;max-height:100%;overflow-y:auto;touch-action:pan-y}
+.menu h2{color:var(--a);font-size:26px}.menu p,.menu li{font-size:14px;line-height:1.5}.menu ul{margin-left:18px;display:grid;gap:7px}
+.menu button{padding:13px;font-size:15px;flex:none}.menu .pri{background:#c9780a}
+#sets,#pause,#help{display:none;z-index:6}#sets,#pause,#help,#end{background:#0b120bf7}.ov .card,.ov .menu{margin:auto}#end .card button:not(#again){background:#10180f;font-size:15px;padding:10px}
+@media (orientation:landscape) and (max-height:520px){#start{flex-direction:row;align-items:center;gap:20px;background:linear-gradient(90deg,#0b120b88,#0b120b33 45%,#0b120be0)}#start .ttl{text-align:left}#start .st{justify-content:flex-start}#start h1{font-size:52px}#start .mn button{padding:9px}#sets .menu,#pause .menu{display:grid;grid-template-columns:1fr 1fr;max-width:620px}.menu h2,.menu p,#setsX{grid-column:1/-1}#end .card{max-width:760px;width:100%;column-count:2;column-gap:28px}#end .card button{break-inside:avoid}#end #again{break-before:column}}
+</style>
+<div class="ov" id="start"><div class="ttl"><h1>Monte<br>Austral</h1><div class="st"><b id="hMoney"></b><b id="hStars"></b><span id="hProg"></span></div></div>
+<div class="mn"><button id="go"><b>Continuar</b><span id="hMiss"></span></button><button id="startMiss">Misiones</button><button id="startShop">Taller</button><button id="startSets">Ajustes</button><button id="startHelp">Cómo se juega</button><p id="hNext"></p></div></div>
+<div class="ov" id="pause"><div class="menu"><h2>Pausa</h2><p id="pInfo"></p><button id="pGo" class="pri">Seguir jugando</button><button id="pRe">Reiniciar misión</button><button id="pSets">Ajustes</button><button id="pHelp">Cómo se juega</button><button id="pHome">Menú principal</button></div></div>
+<div class="ov" id="sets"><div class="menu"><h2>Ajustes</h2><button id="bSnd"></button><button id="bMus"></button><button id="bVib"></button><button id="bQ"></button><button id="bCtl"></button><button id="bAssist"></button><button id="bW"></button><button id="bFull">Pantalla completa</button><button id="bInst" style="display:none">Instalar el juego</button><button id="setsX" class="pri">Listo</button></div></div>
+<div class="ov" id="help"><div class="menu"><h2>Cómo se juega</h2><ul><li>Talá los árboles con <b>marca naranja</b>. Los que no tienen marca te descuentan plata.</li><li>Con <b>Cabezal</b> cambiás entre sierra, pinza, manguera y plantadora.</li><li>Cargá los troncos en el acoplado, subí al camión y llevalos al aserradero para cobrar.</li><li>En <b>Vehículos</b> elegís con qué trabajar. En el <b>Taller</b> comprás máquinas, mejoras y empleados.</li><li>Arrastrá la pantalla para girar la cámara. Tocá el mapa para verlo más lejos.</li><li>Teclado: WASD manejar, flechas brazo o altura, espacio acción, Q cabezal, E camión, V vehículos, T taller, C cámara, Shift turbo, Esc pausa. La rueda del ratón acerca la vista.</li></ul><button id="bGuide">Jugar la guía paso a paso</button><button id="helpX" class="pri">Listo</button></div></div>
+<div class="ov" id="end" style="display:none"><div class="card"><h1 id="endTitle">Jornada completa</h1><p id="stars" style="font-size:42px;color:var(--a)"></p><p id="goals" style="white-space:pre-line;margin-bottom:10px"></p><p id="res"></p><button id="again">Siguiente jornada</button><button id="endMiss">Misiones</button><button id="endShop">Ir al taller</button><button id="endHome">Menú principal</button></div></div>
+
+<style>
+#miss{display:none;background:#0b120bf7;flex-direction:column;justify-content:flex-start;padding-top:calc(14px + env(safe-area-inset-top))}
+#miss header{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:420px;margin-bottom:8px}
+#miss h2{color:var(--a)}
+#mlist{width:100%;max-width:420px;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;min-height:0}
+#mlist button{text-align:left;display:flex;flex-direction:column;gap:2px;flex:none}
+#mlist button span{font-weight:400;font-size:13px}#mlist button i{font-style:normal;font-size:12px;color:var(--a)}
+#mlist button.on{border-color:var(--a)}#mlist button:disabled{opacity:.45}
+</style>
+<style>#fleet{display:none;background:#0b120bf7;flex-direction:column;justify-content:flex-start;padding-top:calc(14px + env(safe-area-inset-top))}
+#fleet header{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:420px;margin-bottom:8px}#fleet h2{color:var(--a)}
+#flist{width:100%;max-width:420px;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;min-height:0}
+#flist button{text-align:left;display:flex;flex-direction:column;gap:2px;flex:none}#flist button span{font-weight:400;font-size:13px}#flist button i{font-style:normal;font-size:12px;color:var(--a)}#flist button.on{border-color:var(--a)}#flist button:disabled{opacity:.5}
+#tut{position:fixed;z-index:2;left:10px;right:10px;top:calc(246px + env(safe-area-inset-top));max-width:430px;margin:auto;display:none;gap:10px;align-items:center;background:#c9780af2;border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700;pointer-events:none}
+#tut span{flex:1}#tut button{pointer-events:auto;padding:6px 10px;font-size:12px}.guided #msg{top:42%}
+#hud{align-items:flex-start}#hud .box{max-width:calc(100vw - 210px)}
+#tabs{overflow-x:auto;touch-action:pan-x}#tabs button{flex:none!important;padding:8px 10px!important;font-size:13px}
+@media (orientation:landscape) and (max-height:520px){#top button{padding:4px 9px;font-size:11px}#tut{top:8px;left:190px;right:210px}#acts{right:calc(206px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));gap:6px}#acts button{padding:7px 10px}#tools{right:calc(344px + env(safe-area-inset-right))!important;bottom:14px!important}}#bAct{font-size:15px!important;padding:6px}</style>
+<div id="tut"><span id="tutT"></span><button id="tutX">Saltar</button></div>
+<div class="ov" id="fleet"><header><h2>Vehículos</h2><button id="fclose">Cerrar</button></header><div id="flist"></div></div>
+<div class="ov" id="miss"><header><h2>Misiones</h2><button id="mclose">Cerrar</button></header><div id="mlist"></div></div>
+<style>#tools{position:fixed;z-index:3;right:calc(152px + env(safe-area-inset-right));bottom:calc(166px + env(safe-area-inset-bottom));display:none;flex-direction:column;gap:6px}#tools button{width:120px}#tools button.on{background:#c9780a;border-color:#fff}</style>
+<div id="tools"><button data-tool="saw">Sierra</button><button data-tool="grap">Pinza</button><button data-tool="water">Manguera</button><button data-tool="plant">Plantadora</button></div>
+<style>#keys{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:none;background:var(--p);border-radius:12px;padding:9px 14px;font-size:13px;line-height:1.7;max-width:calc(100vw - 340px);text-align:center;pointer-events:none}
+#keys b{background:#ffffff22;border-radius:6px;padding:2px 7px;margin-left:8px}
+.home #keys{display:none!important}
+.pc .pad,.pc .joy,.pc .truckpad{display:none!important}.pc #acts{bottom:14px!important;right:14px!important}.pc button{cursor:pointer}.pc button:hover:not(:disabled){border-color:#ffffffaa}.pc #tools{right:154px!important;bottom:14px!important}
+button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.pc #top button{font-size:13px}@media (min-width:900px){.pc #map{width:150px;height:150px;right:120px}.pc .box{font-size:14px}.pc #tut{top:12px}}
+@media (min-height:521px){.guided #msg{top:320px}}
+@media (max-width:760px){#keys{max-width:calc(100vw - 180px);left:14px;transform:none}}
+#carga{position:fixed;inset:0;z-index:9;background:#10180f;color:#f3f1e8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;font-size:16px;line-height:1.5}#carga b{font-size:34px}</style>
+<div id="keys"></div>
+<div id="carga"><b>Monte Austral</b><span>Cargando el monte…</span></div>
+<script>addEventListener('error',function(e){var c=document.getElementById('carga');if(c)c.lastElementChild.textContent=/webgl/i.test(e.message||'')?'Este navegador tiene desactivados los gráficos 3D (WebGL). Activalos o probá con otro navegador.':'No se pudo cargar el juego. Recargá la página.';},true);</script>
+<script src="juego.js"></script>
+<script>if(window.MonteListo)document.getElementById("carga").remove();</script>
+</body>
+</html>

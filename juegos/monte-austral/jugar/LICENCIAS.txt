@@ -1,0 +1,2 @@
+Motor 3D: three.js r160, licencia MIT. https://threejs.org
+Grabaciones CC0: fkurz (Freesound 169127) y BigSoundBank 2750.
