@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/app.css?v=r65">
+<link rel="stylesheet" href="./css/app.css?v=r66">
 </head>
 <body class="store">
 <header class="bar" id="bar">
@@ -68,6 +68,7 @@
 <footer class="foot">
  <div class="wrap">
   <p class="logo">Norte Aberturas</p>
+  <dl class="biz" id="biz" hidden></dl>
   <p>Demostración hecha por <a href="https://zenix.com.ar/">Zenix AR</a>. No es la tienda oficial de Norte Aberturas y las fotos son ilustrativas.</p>
   <p><a href="https://www.instagram.com/norteaberturas/" target="_blank" rel="noopener noreferrer">Instagram de Norte Aberturas</a></p>
  </div>
@@ -91,11 +92,11 @@
   <h2 id="c-title">Tu presupuesto</h2>
   <div id="cart-items"></div>
   <form id="cart-form">
-   <label>Nombre <input id="c-name" maxlength="80" autocomplete="name"></label>
+   <label>Nombre <input id="c-name" maxlength="80" autocomplete="name" required></label>
    <label>Localidad <input id="c-city" maxlength="100" autocomplete="address-level2"></label>
    <p class="total" id="cart-total"></p>
    <button type="submit" class="btn send wide">Enviar por WhatsApp</button>
-   <p class="muted small">Se abre WhatsApp con el mensaje escrito. No se cobra nada acá.</p>
+   <p class="muted small">Se abre WhatsApp con el mensaje escrito. Tu pedido queda guardado para que puedan responderte. No se cobra nada acá.</p>
   </form>
  </div>
 </dialog>
@@ -109,13 +110,13 @@
    <label>Ancho (cm)<input id="a-w" type="number" inputmode="numeric" min="1" max="2000"></label>
    <label>Alto (cm)<input id="a-h" type="number" inputmode="numeric" min="1" max="2000"></label>
   </div>
-  <label>Nombre <input id="a-name" maxlength="80" autocomplete="name"></label>
+  <label>Nombre <input id="a-name" maxlength="80" autocomplete="name" required></label>
   <button type="submit" class="btn send wide">Enviar por WhatsApp</button>
  </form>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="./js/nucleo.js?v=r65"></script>
-<script src="./js/tienda.js?v=r65"></script>
+<script src="./js/nucleo.js?v=r66"></script>
+<script src="./js/tienda.js?v=r66"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 /* Norte Aberturas: núcleo compartido por la tienda (index.html) y el panel (admin/).
    Catálogo publicado (catalogo.json), datos guardados en el navegador y utilidades. */
-const NORTE_VERSION='r65';
+const NORTE_VERSION='r66';
 (()=>{
 'use strict';
 // Carpeta raíz de la app, para que las rutas funcionen igual desde la tienda y desde /admin/.
@@ -20,6 +20,16 @@ const hasDuplicateProductCodes=items=>{
 };
 // Catálogo publicado (catalogo.json). Se completa en load() antes del primer dibujo.
 let DEFAULTS=[],PUBLISHED_CATEGORIES=[];
+const API=location.hostname==='localhost'?'http://localhost:8787':'https://norte-api.zenix.com.ar';
+// Opciones de ejemplo hasta que el local guarde las suyas desde el panel.
+const DEFAULT_OPTIONS=[
+ {category:'Puertas',name:'Material',values:['Aluminio','Madera','Chapa']},
+ {category:'Puertas',name:'Color',values:['Blanco','Negro','Madera']},
+ {category:'Puertas',name:'Abre hacia',values:['Izquierda','Derecha']},
+ {category:'Ventanas',name:'Material',values:['Aluminio','Madera','PVC']},
+ {category:'Ventanas',name:'Color',values:['Blanco','Negro']}
+];
+let server={online:false,configured:false,rev:0,data:null},options=DEFAULT_OPTIONS,info={address:'',hours:'',zone:''};
 const fresh=()=>DEFAULTS.map(x=>({...x}));let products=[],cart={},delayed=null,adminSelectedCategory='Puertas';
 function cleanCategory(value){
  const v=String(value||'').trim().replace(/\s+/g,' ').slice(0,45);
@@ -50,7 +60,14 @@ function syncAdminCategories(){
 
 function normalize(x){if(!x||typeof x!=='object')return null;const name=String(x.name||'').trim().slice(0,100);if(!name)return null;let val=x.price==null||x.price===''?null:Number(x.price);if(val!==null&&(!Number.isFinite(val)||val<0||val>999999999))val=null;return{id:String(x.id||('p'+Date.now()+Math.random())).slice(0,90),name,category:CATEGORIES.includes(x.category)?x.category:'Puertas',description:String(x.description||'').slice(0,350),price:val===null?null:Math.round(val),image:safeImg(x.image),code:normalizeProductCode(x.code)}}
 function getStored(k){try{return localStorage.getItem(k)}catch{return null}}
-function setStored(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{toast('No se pudo guardar: almacenamiento lleno o bloqueado.');return false}}
+function setStored(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{toast('No se pudo guardar: almacenamiento lleno o bloqueado.');return false}if(k===STORE||k===CATEGORY_STORE)app.onCatalogChange?.();return true}
+async function loadServer(){
+ try{
+  const r=await fetch(API+'/api/public',{cache:'no-store',signal:AbortSignal.timeout(6000)});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  server={online:true,...await r.json()};
+ }catch(err){console.warn('Sin servidor',err);server={online:false,configured:false,rev:0,data:null}}
+}
 async function loadPublishedCatalog(){
  // Mismo formato que "Guardar copia JSON" del panel: para publicar cambios para todos,
  // se exporta la copia desde el panel y se reemplaza catalogo.json.
@@ -67,11 +84,18 @@ async function loadPublishedCatalog(){
  }
 }
 async function load(){
- await loadPublishedCatalog();
+ await Promise.all([loadPublishedCatalog(),loadServer()]);
  products=fresh();
- const raw=getStored(STORE);let localProducts=null,custom=[];
- if(raw!==null){try{const a=JSON.parse(raw);if(Array.isArray(a)&&a.length<=150)localProducts=a}catch{}}
- try{const saved=JSON.parse(getStored(CATEGORY_STORE)||'[]');if(Array.isArray(saved))custom=saved}catch{}
+ let localProducts=null,custom=[];
+ const data=server.data;
+ if(data){
+  localProducts=data.products;custom=data.categories;options=data.options;info=data.info;
+ }else if(document.body.classList.contains('admin')){
+  // Primera vez: se publica lo que ya estaba cargado en este navegador.
+  const raw=getStored(STORE);
+  if(raw!==null){try{const a=JSON.parse(raw);if(Array.isArray(a)&&a.length<=150)localProducts=a}catch{}}
+  try{const saved=JSON.parse(getStored(CATEGORY_STORE)||'[]');if(Array.isArray(saved))custom=saved}catch{}
+ }
  setCategories(PUBLISHED_CATEGORIES.concat(custom),localProducts||DEFAULTS);
  if(localProducts)products=localProducts.map(normalize).filter(Boolean);
  syncAdminCategories();
@@ -83,13 +107,16 @@ function cleanCart(){
  for(const k of Object.keys(cart)){
   const e=cart[k];
   if(!ids.has(k)||!e||!Number.isFinite(Number(e.qty)))delete cart[k];
-  else cart[k]={qty:Math.max(1,Math.min(99,Math.floor(Number(e.qty)))),w:cm(e.w),h:cm(e.h),note:String(e.note||'').slice(0,180)};
+  else cart[k]={opts:e.opts&&typeof e.opts==='object'?e.opts:{},qty:Math.max(1,Math.min(99,Math.floor(Number(e.qty)))),w:cm(e.w),h:cm(e.h),note:String(e.note||'').slice(0,180)};
  }
  setStored(CART_STORE,cart);
 }
 function toast(s){const el=$('toast');el.textContent=s;el.classList.add('visible');clearTimeout(delayed);delayed=setTimeout(()=>el.classList.remove('visible'),2900)}
 const app={
- ROOT,PHONE,
+ ROOT,PHONE,API,
+ get server(){return server},
+ get options(){return options},set options(v){options=v},
+ get info(){return info},set info(v){info=v},
  get products(){return products},set products(v){products=v},
  get cart(){return cart},set cart(v){cart=v},
  get adminSelectedCategory(){return adminSelectedCategory},set adminSelectedCategory(v){adminSelectedCategory=v},
@@ -103,5 +130,5 @@ const app={
 };
 window.NorteApp=app;
 // Si el catálogo cambia en otra pestaña (por ejemplo, desde el panel), se recarga acá también.
-window.addEventListener('storage',e=>{if(e.key===STORE||e.key===CATEGORY_STORE)load()});
+window.addEventListener('storage',e=>{if((e.key===STORE||e.key===CATEGORY_STORE)&&!document.body.classList.contains('admin'))load()});
 })();

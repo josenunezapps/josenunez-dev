@@ -10,14 +10,50 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/app.css?v=r65">
-<link rel="stylesheet" href="../css/admin.css?v=r65">
+<link rel="stylesheet" href="../css/app.css?v=r66">
+<link rel="stylesheet" href="../css/admin.css?v=r66">
 </head>
 <body class="admin">
-<header class="top"><div class="wrap top-in"><span class="logo">Norte Aberturas</span><a class="btn" href="../">Ver la tienda</a></div></header>
+<header class="top"><div class="wrap top-in"><span class="logo">Norte Aberturas</span><span class="top-actions"><button type="button" class="btn ghost" id="logout" hidden>Salir</button><a class="btn" href="../">Ver la tienda</a></span></div></header>
 <main class="wrap">
+<section class="gate" id="gate">
+ <h1 id="gate-title">Panel de Norte</h1>
+ <p id="gate-text">Conectando…</p>
+ <form id="gate-form" hidden>
+  <label>Contraseña<input type="password" id="gate-pass" required autocomplete="current-password" maxlength="200"></label>
+  <label id="gate-again-label" hidden>Repetí la contraseña<input type="password" id="gate-again" autocomplete="new-password" maxlength="200"></label>
+  <button type="submit" class="btn primary wide" id="gate-button">Entrar</button>
+ </form>
+ <button type="button" class="btn" id="gate-retry" hidden>Reintentar</button>
+</section>
+<div id="panel" hidden>
+ <nav class="views" aria-label="Secciones del panel">
+  <button type="button" data-view="orders" aria-pressed="true">Pedidos <b id="pending-count"></b></button>
+  <button type="button" data-view="products" aria-pressed="false">Productos</button>
+  <button type="button" data-view="business" aria-pressed="false">Opciones</button>
+ </nav>
+ <section data-panel="orders">
+  <div class="head"><h1>Pedidos</h1><button type="button" class="btn" id="refresh-orders">Actualizar</button></div>
+  <p class="note">Lo que se envía desde la tienda. La conversación sigue en WhatsApp: cuando respondas, marcalo.</p>
+  <div class="orders" id="orders"></div>
+ </section>
+ <section data-panel="business" hidden>
+  <form id="business-form">
+   <div class="head"><h1>Datos del local</h1></div>
+   <p class="note">Aparecen al pie de la tienda. Lo que quede vacío no se muestra.</p>
+   <label>Dirección<input id="biz-address" maxlength="160"></label>
+   <label>Horarios<input id="biz-hours" maxlength="160"></label>
+   <label>Zona de entrega<input id="biz-zone" maxlength="160"></label>
+   <div class="head"><h2>Opciones para pedir</h2></div>
+   <p class="note">Lo que el cliente puede elegir en cada categoría. Las que vienen cargadas son ejemplos: ajustalas a lo que hacen. Separá los valores con comas.</p>
+   <div id="option-list"></div>
+   <button type="button" class="btn" id="add-option">Agregar opción</button>
+   <button type="submit" class="btn primary wide">Guardar cambios</button>
+  </form>
+ </section>
+ <section data-panel="products" hidden>
  <div class="head"><h1>Productos</h1><button type="button" class="btn primary" id="add-new">Nuevo producto</button></div>
- <p class="note">Esto es una demostración: los cambios quedan guardados solo en este navegador.</p>
+ <p class="note" id="sync-note">Los cambios se publican en la tienda para todos.</p>
  <div class="tools">
   <input type="search" id="admin-product-search" placeholder="Buscar por nombre o código" aria-label="Buscar productos" autocomplete="off">
   <select id="admin-filter" hidden></select>
@@ -42,6 +78,8 @@
   <input class="hidden-input" id="excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
   <input class="hidden-input" id="photos-files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
  </details>
+ </section>
+</div>
 </main>
 <dialog class="sheet" id="product-dialog" aria-labelledby="admin-form-title">
  <button type="button" class="close" data-close>Cerrar</button>
@@ -65,7 +103,7 @@
  </form>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
-<script src="../js/nucleo.js?v=r65"></script>
-<script src="../js/admin.js?v=r65"></script>
+<script src="../js/nucleo.js?v=r66"></script>
+<script src="../js/admin.js?v=r66"></script>
 </body>
 </html>

@@ -41,3 +41,21 @@
 .hidden-input{display:none}
 .sheet .actions{display:flex;gap:8px}
 .sheet .actions .btn{flex:1}
+
+.top-actions{display:flex;gap:8px}
+.admin .top .btn.ghost{background:transparent;border-color:#ffffff66;color:#fff}
+[hidden]{display:none!important}
+.gate{max-width:380px;margin:48px auto;display:grid;gap:14px}
+.gate form,#business-form{display:grid;gap:12px}
+.gate label,#business-form label{display:grid;gap:6px;font-size:14px;font-weight:600}
+#business-form{max-width:640px}
+.views{display:flex;gap:6px;padding-top:16px;overflow-x:auto}
+.views button{min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;font:inherit;font-weight:700;color:var(--mute);white-space:nowrap}
+.views button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.orders{display:grid;gap:10px;margin-top:14px}
+.order{padding:14px;background:var(--card);border-radius:10px;border-left:4px solid #eeb543}
+.order.done{border-left-color:var(--line);opacity:.7}
+.order small{display:block;color:var(--mute)}
+.order p{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.order .buttons{display:flex;gap:8px}
+.option{display:grid;gap:8px;margin-bottom:10px;padding:12px;background:var(--card);border-radius:10px}

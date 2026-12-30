@@ -27,6 +27,19 @@ function frame(w,h){
  const k=56/Math.max(W,H);
  return '<span class="frame" aria-hidden="true"><i style="width:'+Math.max(8,W*k)+'px;height:'+Math.max(8,H*k)+'px"></i></span>';
 }
+/* Opciones de cada categoría, como botones (se vuelve a tocar para quitar). */
+function choices(p,e){
+ return app.options.filter(o=>o.category===p.category).map(o=>'<div class="opt" role="group" aria-label="'+esc(o.name)+'"><span>'+esc(o.name)+'</span>'+o.values.map(v=>'<button type="button" data-opt="'+esc(o.name)+'" data-val="'+esc(v)+'" data-id="'+esc(p.id)+'" aria-pressed="'+(e.opts?.[o.name]===v)+'">'+esc(v)+'</button>').join('')+'</div>').join('');
+}
+function renderInfo(){
+ const i=app.info,rows=[['Dirección',i.address],['Horarios',i.hours],['Zona de entrega',i.zone]].filter(r=>r[1]);
+ $('biz').innerHTML=rows.map(r=>'<div><dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd></div>').join('');
+ $('biz').hidden=!rows.length;
+}
+/* El pedido queda en el panel además de salir por WhatsApp. */
+function record(kind,name,city,text){
+ fetch(app.API+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,name,city,text}),keepalive:true}).catch(()=>{});
+}
 function renderCart(){
  const items=lines(),total=items.reduce((n,x)=>n+x.e.qty,0);
  $('cart-count').textContent=total;
@@ -34,14 +47,14 @@ function renderCart(){
  $('cart-items').innerHTML=items.length?items.map(({p,e})=>{
   const id=esc(p.id);
   const sizes=p.category==='Accesorios'?'':'<div class="sizes">'+frame(e.w,e.h)+'<label>Ancho (cm)<input type="number" inputmode="numeric" min="1" max="2000" data-f="w" data-id="'+id+'" value="'+esc(e.w||'')+'"></label><label>Alto (cm)<input type="number" inputmode="numeric" min="1" max="2000" data-f="h" data-id="'+id+'" value="'+esc(e.h||'')+'"></label></div>';
-  return '<div class="line"><div class="line-head"><h3>'+esc(p.name)+'</h3><button type="button" class="link" data-remove="'+id+'">Quitar</button></div>'+sizes+'<div class="line-foot"><div class="qty"><button type="button" data-qty="-1" data-id="'+id+'" aria-label="Uno menos">−</button><output>'+e.qty+'</output><button type="button" data-qty="1" data-id="'+id+'" aria-label="Uno más">+</button></div><input data-f="note" data-id="'+id+'" maxlength="180" placeholder="Color, apertura, detalle" aria-label="Detalle de '+esc(p.name)+'" value="'+esc(e.note||'')+'"></div></div>';
+  return '<div class="line"><div class="line-head"><h3>'+esc(p.name)+'</h3><button type="button" class="link" data-remove="'+id+'">Quitar</button></div>'+sizes+choices(p,e)+'<div class="line-foot"><div class="qty"><button type="button" data-qty="-1" data-id="'+id+'" aria-label="Uno menos">−</button><output>'+e.qty+'</output><button type="button" data-qty="1" data-id="'+id+'" aria-label="Uno más">+</button></div><input data-f="note" data-id="'+id+'" maxlength="180" placeholder="Otro detalle" aria-label="Detalle de '+esc(p.name)+'" value="'+esc(e.note||'')+'"></div></div>';
  }).join(''):'<p class="muted">Todavía no agregaste productos.</p>';
  const valued=items.filter(x=>x.p.price!==null);
  $('cart-total').textContent=valued.length?'Estimado: '+formatPrice(valued.reduce((s,x)=>s+x.p.price*x.e.qty,0))+(valued.length<items.length?' más lo que falta cotizar':''):'';
 }
 function add(id){
  const p=app.products.find(x=>x.id===id);if(!p)return;
- const e=app.cart[id]||{qty:0,w:'',h:'',note:''};
+ const e=app.cart[id]||{qty:0,w:'',h:'',note:'',opts:{}};
  e.qty=Math.min(99,e.qty+1);app.cart[id]=e;save();renderGrid();renderCart();
  toast('Agregado: '+p.name);
 }
@@ -71,6 +84,8 @@ const bar=$('bar'),onScroll=()=>bar.classList.toggle('stuck',scrollY>40);addEven
 all('dialog').forEach(d=>d.addEventListener('click',ev=>{if(ev.target===d||ev.target.closest('[data-close]'))d.close()}));
 $('cart-items').addEventListener('click',ev=>{
  const q=ev.target.closest('[data-qty]'),r=ev.target.closest('[data-remove]');
+ const o=ev.target.closest('[data-opt]');
+ if(o){const e=app.cart[o.dataset.id];e.opts=e.opts||{};const on=e.opts[o.dataset.opt]===o.dataset.val;if(on)delete e.opts[o.dataset.opt];else e.opts[o.dataset.opt]=o.dataset.val;save();Array.from(o.parentElement.querySelectorAll('[data-opt]'),b=>b.setAttribute('aria-pressed',!on&&b===o));return}
  if(q){const id=q.dataset.id,d=q.dataset.qty;app.cart[id].qty=Math.max(1,Math.min(99,app.cart[id].qty+Number(d)));save();renderCart();$('cart-items').querySelector('[data-qty="'+d+'"][data-id="'+CSS.escape(id)+'"]')?.focus()}
  else if(r){delete app.cart[r.dataset.remove];save();renderCart()}else return;
  renderGrid();
@@ -87,21 +102,25 @@ $('cart-form').addEventListener('submit',ev=>{
  let t='Hola, quiero pedir precio por:\n\n'+items.map(({p,e})=>{
   let l=e.qty+' x '+p.name+productCodeText(p);
   if(p.category!=='Accesorios'&&(e.w||e.h))l+='\n   Medida: '+(e.w||'?')+' x '+(e.h||'?')+' cm (ancho x alto)';
+  for(const o of app.options.filter(o=>o.category===p.category))if(o.values.includes(e.opts?.[o.name]))l+='\n   '+o.name+': '+e.opts[o.name];
   if(e.note)l+='\n   '+e.note;
   return l;
  }).join('\n');
  const n=$('c-name').value.trim(),c=$('c-city').value.trim();
  if(n)t+='\n\nNombre: '+n;
  if(c)t+=(n?'\n':'\n\n')+'Localidad: '+c;
+ record('presupuesto',n,c,t);
  whatsapp(t);
 });
 $('ask-form').addEventListener('submit',ev=>{
  ev.preventDefault();
  const w=$('a-w').value,h=$('a-h').value,n=$('a-name').value.trim();
- whatsapp('Hola, quiero consultar por una abertura a medida.\n\n'+$('a-text').value.trim()+(w||h?'\nMedida: '+(w||'?')+' x '+(h||'?')+' cm (ancho x alto)':'')+(n?'\nNombre: '+n:''));
+ const t='Hola, quiero consultar por una abertura a medida.\n\n'+$('a-text').value.trim()+(w||h?'\nMedida: '+(w||'?')+' x '+(h||'?')+' cm (ancho x alto)':'')+(n?'\nNombre: '+n:'');
+ record('medida',n,'',t);
+ whatsapp(t);
 });
 document.addEventListener('error',ev=>{const i=ev.target;if(i.tagName==='IMG'&&i.closest('.shot'))i.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'Sin foto'}))},true);
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v='+NORTE_VERSION,{scope:'./',updateViaCache:'none'}).catch(()=>{}));
-app.renderAll=()=>{renderGrid();renderCart()};
+app.renderAll=()=>{renderGrid();renderCart();renderInfo()};
 app.start();
 })(window.NorteApp);

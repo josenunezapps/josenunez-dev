@@ -126,3 +126,12 @@ body:has(dialog[open]){overflow:hidden}
 .toast.visible{opacity:1;visibility:visible}
 .shot img[src*="830899"]{object-position:15%}
 .shot img[src*="11001388"]{object-position:75%}
+
+.opt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
+.opt span{flex-basis:100%;font-size:13px;font-weight:600}
+.opt button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:inherit;font:inherit;font-size:14px}
+.opt button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.biz{display:grid;gap:10px;margin:14px 0}
+.biz[hidden]{display:none}
+.biz dt{font-weight:700}
+.biz dd{margin:0}
