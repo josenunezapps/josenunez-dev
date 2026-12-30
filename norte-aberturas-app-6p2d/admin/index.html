@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/app.css?v=r64">
-<link rel="stylesheet" href="../css/admin.css?v=r64">
+<link rel="stylesheet" href="../css/app.css?v=r65">
+<link rel="stylesheet" href="../css/admin.css?v=r65">
 </head>
 <body class="admin">
 <header class="top"><div class="wrap top-in"><span class="logo">Norte Aberturas</span><a class="btn" href="../">Ver la tienda</a></div></header>
@@ -20,7 +20,8 @@
  <p class="note">Esto es una demostración: los cambios quedan guardados solo en este navegador.</p>
  <div class="tools">
   <input type="search" id="admin-product-search" placeholder="Buscar por nombre o código" aria-label="Buscar productos" autocomplete="off">
-  <select id="admin-filter" aria-label="Filtrar por categoría"></select>
+  <select id="admin-filter" hidden></select>
+  <div class="chips" data-for="admin-filter" role="group" aria-label="Filtrar por categoría"></div>
   <button type="button" class="btn" id="add-category">Nueva categoría</button>
   <button type="button" class="btn danger" id="remove-category" hidden>Eliminar categoría vacía</button>
  </div>
@@ -47,7 +48,7 @@
  <form class="sheet-body" id="admin-form">
   <h2 id="admin-form-title">Nuevo producto</h2>
   <label>Nombre<input id="admin-name" maxlength="100" required></label>
-  <div class="pair"><label>Categoría<select id="admin-category" required></select></label><label>Precio en pesos<input id="admin-price" type="number" inputmode="numeric" min="0" max="999999999" step="1" placeholder="Vacío: a cotizar"></label></div>
+  <div class="pair"><div class="field">Categoría<select id="admin-category" hidden></select><div class="chips" data-for="admin-category" role="group" aria-label="Categoría"></div></div><label>Precio en pesos<input id="admin-price" type="number" inputmode="numeric" min="0" max="999999999" step="1" placeholder="Vacío: a cotizar"></label></div>
   <label>Código (opcional)<input id="admin-code" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PTA-001"></label>
   <label>Descripción<textarea id="admin-description" maxlength="350" rows="3"></textarea></label>
   <label>Foto desde el teléfono o la compu<input id="admin-upload" type="file" accept="image/jpeg,image/png,image/webp"></label>
@@ -64,7 +65,7 @@
  </form>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
-<script src="../js/nucleo.js?v=r64"></script>
-<script src="../js/admin.js?v=r64"></script>
+<script src="../js/nucleo.js?v=r65"></script>
+<script src="../js/admin.js?v=r65"></script>
 </body>
 </html>

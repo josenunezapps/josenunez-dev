@@ -1,6 +1,6 @@
 /* Norte Aberturas: núcleo compartido por la tienda (index.html) y el panel (admin/).
    Catálogo publicado (catalogo.json), datos guardados en el navegador y utilidades. */
-const NORTE_VERSION='r64';
+const NORTE_VERSION='r65';
 (()=>{
 'use strict';
 // Carpeta raíz de la app, para que las rutas funcionen igual desde la tienda y desde /admin/.

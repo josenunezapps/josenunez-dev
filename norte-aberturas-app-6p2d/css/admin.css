@@ -7,9 +7,13 @@
 .head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:24px 0 8px}
 .head h1{font-size:clamp(34px,5vw,48px);font-weight:400}
 .note{font-size:14px;color:var(--mute)}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 10px}
-.tools input{grid-column:1/-1}
-@media(min-width:720px){.tools{grid-template-columns:1fr 240px auto auto}.tools input{grid-column:auto}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
+.tools .chips{flex-basis:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.field{display:grid;gap:6px;font-size:14px;font-weight:600}
+.sheet .pair{grid-template-columns:1fr}
 .tools .btn{border-color:var(--line)}
 .only{display:flex;align-items:center;gap:10px;min-height:44px}
 .only input{width:20px;height:20px;min-height:0;accent-color:var(--blue)}

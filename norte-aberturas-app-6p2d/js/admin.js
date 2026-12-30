@@ -8,10 +8,16 @@ const {$,all,esc,safeImg,formatPrice,normalizeProductCode,isValidProductCode,has
 const renderAll=()=>app.renderAll();
 let editing=null,uploaded=null;
 const dialog=id=>$(id);
+/* Botones en lugar del desplegable del teléfono; el select oculto guarda el valor. */
+function paintChips(id){
+ const sel=$(id);
+ document.querySelector('.chips[data-for="'+id+'"]').innerHTML=Array.from(sel.options,o=>'<button type="button" data-value="'+esc(o.value)+'" aria-pressed="'+(o.value===sel.value)+'">'+esc(o.value?o.text:'Todas')+'</button>').join('');
+}
 function renderAdmin(){
  const sel=$('admin-filter'),chosen=sel.value;
  sel.innerHTML='<option value="">Todas las categorías</option>'+CATEGORIES.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
  sel.value=CATEGORIES.includes(chosen)?chosen:'';
+ paintChips('admin-filter');
  const q=$('admin-product-search').value.trim().toLocaleLowerCase('es-AR'),cat=sel.value;
  const only=$('admin-noprice').checked;
  $('noprice-count').textContent='('+app.products.filter(p=>p.price===null).length+')';
@@ -52,7 +58,7 @@ function removeAdminCategory(){
  if(!setStored(CATEGORY_STORE,next.slice(FIXED_CATEGORIES.length)))return;
  CATEGORIES.splice(0,CATEGORIES.length,...next);syncAdminCategories();renderAll();toast('Categoría eliminada');
 }
-function editProduct(id){editing=id||null;uploaded=null;const p=app.products.find(x=>x.id===id);$('admin-form-title').textContent=p?'Editar producto':'Nuevo producto';$('admin-form').reset();$('admin-name').value=p?.name||'';$('admin-code').value=p?.code||'';syncAdminCategories();$('admin-category').value=p?.category||$('admin-filter').value||'Puertas';$('admin-price').value=p?.price??'';$('admin-description').value=p?.description||'';$('admin-image').value=p&&p.image&&!p.image.startsWith('data:')?p.image:'';dialog('product-dialog').showModal()}
+function editProduct(id){editing=id||null;uploaded=null;const p=app.products.find(x=>x.id===id);$('admin-form-title').textContent=p?'Editar producto':'Nuevo producto';$('admin-form').reset();$('admin-name').value=p?.name||'';$('admin-code').value=p?.code||'';syncAdminCategories();$('admin-category').value=p?.category||$('admin-filter').value||'Puertas';paintChips('admin-category');$('admin-price').value=p?.price??'';$('admin-description').value=p?.description||'';$('admin-image').value=p&&p.image&&!p.image.startsWith('data:')?p.image:'';dialog('product-dialog').showModal()}
 function deleteProduct(id){let p=app.products.find(x=>x.id===id);if(!p||!confirm('¿Quitar "'+p.name+'" del catálogo?'))return;const next=app.products.filter(x=>x.id!==id);if(!setStored(STORE,next))return;app.products=next;delete app.cart[id];cleanCart();renderAll();toast('Producto quitado')}
 async function photoToDataURL(file){if(file.size>8*1024*1024)throw Error('La foto supera 8 MB');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Formato no admitido');return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(Error('No se pudo leer la imagen'));reader.onload=()=>{const image=new Image();image.onerror=()=>reject(Error('Imagen inválida'));image.onload=()=>{let scale=Math.min(1,850/Math.max(image.width,image.height));const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(image.width*scale));cv.height=Math.max(1,Math.round(image.height*scale));cv.getContext('2d').drawImage(image,0,0,cv.width,cv.height);resolve(cv.toDataURL('image/webp',.66))};image.src=reader.result};reader.readAsDataURL(file)})}
 async function saveProduct(e){e.preventDefault();const nm=$('admin-name').value.trim();if(!nm)return toast('Completá el nombre del producto');if(!editing&&app.products.length>=150)return toast('Máximo 150 productos en la demo');
@@ -421,6 +427,13 @@ $('remove-category').addEventListener('click',removeAdminCategory);
 $('admin-category-form').addEventListener('submit',createAdminCategory);
 $('admin-product-search').addEventListener('input',renderAdmin);
 $('admin-filter').addEventListener('change',renderAdmin);
+all('.chips').forEach(box=>box.addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-value]');if(!b)return;
+ const id=box.dataset.for,value=b.dataset.value,sel=$(id);
+ sel.value=value;
+ if(id==='admin-filter')renderAdmin();else paintChips(id);
+ Array.from(box.children).find(x=>x.dataset.value===value)?.focus();
+}));
 $('admin-noprice').addEventListener('change',renderAdmin);
 $('admin-list').addEventListener('change',ev=>{if(ev.target.dataset.price)savePrice(ev.target)});
 $('admin-list').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.dataset.price)ev.target.blur()});
