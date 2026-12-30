@@ -13,13 +13,27 @@ function renderAdmin(){
  sel.innerHTML='<option value="">Todas las categorías</option>'+CATEGORIES.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
  sel.value=CATEGORIES.includes(chosen)?chosen:'';
  const q=$('admin-product-search').value.trim().toLocaleLowerCase('es-AR'),cat=sel.value;
- const list=app.products.filter(p=>(!cat||p.category===cat)&&[p.name,p.code,p.category,p.description].some(v=>String(v||'').toLocaleLowerCase('es-AR').includes(q)));
+ const only=$('admin-noprice').checked;
+ $('noprice-count').textContent='('+app.products.filter(p=>p.price===null).length+')';
+ const list=app.products.filter(p=>(!cat||p.category===cat)&&(!only||p.price===null)&&[p.name,p.code,p.category,p.description].some(v=>String(v||'').toLocaleLowerCase('es-AR').includes(q)));
  $('admin-search-summary').textContent=list.length+' de '+app.products.length+' productos';
  $('remove-category').hidden=!cat||FIXED_CATEGORIES.includes(cat)||app.products.some(p=>p.category===cat);
  $('admin-list').innerHTML=list.length?list.map(p=>{
   const image=safeImg(p.image);
-  return '<div class="row">'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="">':'<span class="nophoto">Sin foto</span>')+'<div><b>'+esc(p.name)+'</b><small>'+esc(p.category)+(p.code?', código '+esc(p.code):'')+'</small><small>'+(p.price===null?'Sin precio':formatPrice(p.price))+'</small></div><div class="row-actions"><button class="btn" type="button" data-edit="'+esc(p.id)+'">Editar</button><button class="btn danger" type="button" data-delete="'+esc(p.id)+'">Quitar</button></div></div>';
+  const id=esc(p.id),name=esc(p.name);
+  return '<div class="row">'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="">':'<span class="nophoto">Sin foto</span>')+'<div class="row-name"><b>'+name+'</b><small>'+esc(p.category)+(p.code?', código '+esc(p.code):'')+'</small></div><label class="row-price">Precio $<input type="number" inputmode="numeric" min="0" max="999999999" step="1" placeholder="A cotizar" data-price="'+id+'" value="'+(p.price??'')+'"></label><div class="row-actions"><button class="btn" type="button" data-edit="'+id+'">Editar</button><button class="btn danger" type="button" data-delete="'+id+'">Quitar</button></div></div>';
  }).join(''):'<p>No hay productos para mostrar.</p>';
+}
+function savePrice(input){
+ const p=app.products.find(x=>x.id===input.dataset.price);if(!p)return;
+ const raw=input.value.trim(),value=raw===''?null:Math.round(Number(raw));
+ if(input.validity.badInput||(value!==null&&!(value>=0&&value<=999999999))){input.value=p.price??'';return toast('Precio no válido')}
+ if(value===p.price)return;
+ const next=app.products.map(x=>x.id===p.id?{...x,price:value}:x);
+ if(!setStored(STORE,next))return;
+ app.products=next;
+ $('noprice-count').textContent='('+next.filter(x=>x.price===null).length+')';
+ toast(value===null?p.name+': a cotizar':'Precio guardado: '+formatPrice(value));
 }
 function createAdminCategory(e){
  e.preventDefault();
@@ -407,6 +421,9 @@ $('remove-category').addEventListener('click',removeAdminCategory);
 $('admin-category-form').addEventListener('submit',createAdminCategory);
 $('admin-product-search').addEventListener('input',renderAdmin);
 $('admin-filter').addEventListener('change',renderAdmin);
+$('admin-noprice').addEventListener('change',renderAdmin);
+$('admin-list').addEventListener('change',ev=>{if(ev.target.dataset.price)savePrice(ev.target)});
+$('admin-list').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.dataset.price)ev.target.blur()});
 $('admin-list').addEventListener('click',event=>{
  const b=event.target.closest('[data-edit],[data-delete]');if(!b)return;
  if(b.dataset.edit)editProduct(b.dataset.edit);else deleteProduct(b.dataset.delete);

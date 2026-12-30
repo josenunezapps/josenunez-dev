@@ -10,11 +10,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/app.css?v=r63">
-<link rel="stylesheet" href="../css/admin.css?v=r63">
+<link rel="stylesheet" href="../css/app.css?v=r64">
+<link rel="stylesheet" href="../css/admin.css?v=r64">
 </head>
 <body class="admin">
-<header class="top"><div class="wrap top-in"><span class="logo">Norte <span>Panel</span></span><a class="btn" href="../">Ver la tienda</a></div></header>
+<header class="top"><div class="wrap top-in"><span class="logo">Norte Aberturas</span><a class="btn" href="../">Ver la tienda</a></div></header>
 <main class="wrap">
  <div class="head"><h1>Productos</h1><button type="button" class="btn primary" id="add-new">Nuevo producto</button></div>
  <p class="note">Esto es una demostración: los cambios quedan guardados solo en este navegador.</p>
@@ -24,6 +24,7 @@
   <button type="button" class="btn" id="add-category">Nueva categoría</button>
   <button type="button" class="btn danger" id="remove-category" hidden>Eliminar categoría vacía</button>
  </div>
+ <label class="only"><input type="checkbox" id="admin-noprice"> Mostrar solo los que no tienen precio <b id="noprice-count"></b></label>
  <p class="count" id="admin-search-summary" aria-live="polite"></p>
  <div class="rows" id="admin-list"></div>
  <details class="data">
@@ -63,7 +64,7 @@
  </form>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
-<script src="../js/nucleo.js?v=r63"></script>
-<script src="../js/admin.js?v=r63"></script>
+<script src="../js/nucleo.js?v=r64"></script>
+<script src="../js/admin.js?v=r64"></script>
 </body>
 </html>
