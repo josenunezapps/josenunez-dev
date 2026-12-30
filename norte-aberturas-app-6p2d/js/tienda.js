@@ -17,7 +17,7 @@ function renderGrid(){
  const list=app.products.filter(p=>(filter==='Todo'||p.category===filter)&&words.every(w=>fold([p.name,p.category,p.description,p.code].join(' ')).includes(w.length>3?w.replace(/s$/,''):w)));
  $('count').textContent=list.length+(list.length===1?' producto':' productos');
  $('empty').hidden=list.length>0;
- $('grid').innerHTML=list.map(p=>'<article class="item"><button type="button" class="shot" data-open="'+esc(p.id)+'" aria-label="Ver '+esc(p.name)+'">'+photo(p)+'</button><h3>'+esc(p.name)+'</h3><p class="price">'+price(p)+'</p><button type="button" class="btn add" data-add="'+esc(p.id)+'">'+(app.cart[p.id]?'Agregado ('+app.cart[p.id].qty+')':'Agregar')+'</button></article>').join('');
+ $('grid').innerHTML=list.map(p=>'<article class="item"><button type="button" class="shot" data-open="'+esc(p.id)+'" aria-label="Ver '+esc(p.name)+'">'+photo(p)+'</button><h3>'+esc(p.name)+'</h3><p class="price">'+price(p)+'</p><button type="button" class="btn add'+(app.cart[p.id]?' on':'')+'" data-add="'+esc(p.id)+'">'+(app.cart[p.id]?'Agregado ('+app.cart[p.id].qty+')':'Agregar')+'</button></article>').join('');
 }
 
 /* Dibujo a escala del hueco: cambia mientras se escriben las medidas. */
@@ -56,7 +56,7 @@ function openDetail(id){
 const whatsapp=text=>window.open('https://wa.me/'+PHONE+'?text='+encodeURIComponent(text),'_blank','noopener');
 
 $('tabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-cat]');if(!b)return;filter=b.dataset.cat;renderGrid();$('tabs').querySelector('[aria-pressed="true"]').focus()});
-$('search').addEventListener('input',ev=>{query=ev.target.value.trim();renderGrid()});
+$('search').addEventListener('input',ev=>{query=ev.target.value.trim();if(query)filter='Todo';renderGrid()});
 $('reset').addEventListener('click',()=>{query='';filter='Todo';$('search').value='';renderGrid()});
 $('grid').addEventListener('click',ev=>{
  const a=ev.target.closest('[data-add]'),o=ev.target.closest('[data-open]');
@@ -65,6 +65,9 @@ $('grid').addEventListener('click',ev=>{
 $('d-add').addEventListener('click',()=>{if(detailId){add(detailId);$('detail').close()}});
 $('open-cart').addEventListener('click',()=>{renderCart();$('cart').showModal()});
 $('open-ask').addEventListener('click',()=>$('ask').showModal());
+all('[data-ask]').forEach(b=>b.addEventListener('click',()=>$('ask').showModal()));
+all('[data-go]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.go;query='';$('search').value='';renderGrid();$('catalog').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}));
+const bar=$('bar'),onScroll=()=>bar.classList.toggle('stuck',scrollY>40);addEventListener('scroll',onScroll,{passive:true});onScroll();
 all('dialog').forEach(d=>d.addEventListener('click',ev=>{if(ev.target===d||ev.target.closest('[data-close]'))d.close()}));
 $('cart-items').addEventListener('click',ev=>{
  const q=ev.target.closest('[data-qty]'),r=ev.target.closest('[data-remove]');

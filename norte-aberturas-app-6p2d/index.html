@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#14211d">
 <meta name="description" content="Puertas, ventanas y herrajes. Elegí modelos, anotá las medidas y pedí precio por WhatsApp.">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta property="og:title" content="Norte Aberturas">
@@ -17,33 +17,57 @@
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/app.css?v=r62">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/app.css?v=r63">
 </head>
-<body>
-<header class="top">
- <div class="wrap top-in">
-  <a class="logo" href="./">Norte <span>Aberturas</span></a>
-  <label class="search"><span class="sr">Buscar en el catálogo</span><input id="search" type="search" placeholder="Buscar puerta, ventana, manija" autocomplete="off"></label>
-  <button type="button" class="btn quote-btn" id="open-cart">Presupuesto <b id="cart-count">0</b></button>
- </div>
+<body class="store">
+<header class="bar" id="bar">
+ <a class="logo" href="./">Norte Aberturas</a>
+ <nav class="bar-nav" aria-label="Secciones">
+  <button type="button" data-go="Puertas">Puertas</button>
+  <button type="button" data-go="Ventanas">Ventanas</button>
+  <button type="button" data-go="Accesorios">Herrajes</button>
+ </nav>
+ <button type="button" class="btn accent" id="open-cart">Presupuesto <b id="cart-count">0</b></button>
 </header>
-<main class="wrap">
- <section class="intro">
-  <h1>Puertas, ventanas y herrajes</h1>
+<section class="hero">
+ <img src="https://images.unsplash.com/photo-1787889133721-3e861229c040?auto=format&fit=crop&w=2000&q=75" alt="Casa de madera con grandes ventanales" fetchpriority="high">
+ <div class="hero-text">
+  <h1>Puertas y ventanas para que entre la luz</h1>
   <p>Elegí los modelos, anotá las medidas y pedí precio por WhatsApp.</p>
+  <div class="hero-actions">
+   <button type="button" class="btn accent" data-go="Todo">Ver el catálogo</button>
+   <button type="button" class="btn ghost" data-ask>Consultar a medida</button>
+  </div>
+ </div>
+</section>
+<main>
+ <section class="wrap tiles" aria-label="Categorías principales">
+  <button type="button" class="tile" data-go="Puertas"><img loading="lazy" src="https://images.pexels.com/photos/36777846/pexels-photo-36777846.jpeg?auto=compress&cs=tinysrgb&w=1100" alt=""><span><b>Puertas</b>De entrada, de interior y vidriadas</span></button>
+  <button type="button" class="tile" data-go="Ventanas"><img loading="lazy" src="https://images.pexels.com/photos/10810790/pexels-photo-10810790.jpeg?auto=compress&cs=tinysrgb&w=1100" alt=""><span><b>Ventanas</b>De abrir, con arco y con postigos</span></button>
  </section>
- <nav class="tabs" id="tabs" aria-label="Categorías"></nav>
- <p class="count" id="count" aria-live="polite"></p>
- <div class="grid" id="grid"></div>
- <p class="empty" id="empty" hidden>No hay productos con esa búsqueda. <button type="button" class="link" id="reset">Ver todo el catálogo</button></p>
+ <section class="wrap catalog" id="catalog">
+  <div class="cat-head">
+   <h2>Catálogo</h2>
+   <label class="search"><span class="sr">Buscar en el catálogo</span><input id="search" type="search" placeholder="Buscar puerta, ventana, manija" autocomplete="off"></label>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Categorías"></nav>
+  <p class="sr" id="count" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>No hay productos con esa búsqueda. <button type="button" class="link" id="reset">Ver todo el catálogo</button></p>
+ </section>
  <section class="custom">
-  <div><h2>¿No está la medida o el modelo?</h2><p>Contanos qué necesitás y lo consultás directo.</p></div>
-  <button type="button" class="btn" id="open-ask">Consultar a medida</button>
+  <img loading="lazy" src="https://images.unsplash.com/photo-1760236268528-b332f9e00823?auto=format&fit=crop&w=1200&q=75" alt="">
+  <div>
+   <h2>¿Tu abertura tiene otra medida?</h2>
+   <p>Pasanos el ancho, el alto y cómo la imaginás. La consulta llega directo por WhatsApp.</p>
+   <button type="button" class="btn accent" id="open-ask">Consultar a medida</button>
+  </div>
  </section>
 </main>
 <footer class="foot">
  <div class="wrap">
+  <p class="logo">Norte Aberturas</p>
   <p>Demostración hecha por <a href="https://zenix.com.ar/">Zenix AR</a>. No es la tienda oficial de Norte Aberturas y las fotos son ilustrativas.</p>
   <p><a href="https://www.instagram.com/norteaberturas/" target="_blank" rel="noopener noreferrer">Instagram de Norte Aberturas</a></p>
  </div>
@@ -91,7 +115,7 @@
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="./js/nucleo.js?v=r62"></script>
-<script src="./js/tienda.js?v=r62"></script>
+<script src="./js/nucleo.js?v=r63"></script>
+<script src="./js/tienda.js?v=r63"></script>
 </body>
 </html>
