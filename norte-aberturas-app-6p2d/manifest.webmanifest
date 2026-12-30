@@ -1,13 +1,13 @@
 {
-  "name": "Norte Aberturas · Catálogo",
+  "name": "Norte Aberturas",
   "short_name": "Norte Aberturas",
-  "description": "Demostración de app web para organizar y consultar aberturas",
+  "description": "Puertas, ventanas y herrajes",
   "id": "/norte-aberturas-app-6p2d/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f4ef",
-  "theme_color": "#17352b",
+  "background_color": "#f1f2f3",
+  "theme_color": "#ffffff",
   "lang": "es-AR",
   "orientation": "any",
   "icons": [

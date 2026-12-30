@@ -1,5 +1,5 @@
 // Norte Aberturas · service worker de la demo.
-// La versión llega en la URL de registro (sw.js?v=rNN), definida una sola vez en js/tienda.js (NORTE_VERSION).
+// La versión llega en la URL de registro (sw.js?v=rNN), definida una sola vez en js/nucleo.js (NORTE_VERSION).
 // Nunca sirve HTML viejo: solo guarda el manifiesto y el ícono para poder instalar la app.
 const VERSION=new URL(self.location.href).searchParams.get('v')||'dev';
 const CACHE='norte-pwa-demo-'+VERSION;

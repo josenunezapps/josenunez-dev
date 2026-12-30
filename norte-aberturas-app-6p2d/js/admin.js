@@ -7,97 +7,39 @@ const {$,all,esc,safeImg,formatPrice,normalizeProductCode,isValidProductCode,has
  setCategories,syncAdminCategories,normalize,getStored,setStored,cleanCart,toast}=app;
 const renderAll=()=>app.renderAll();
 let editing=null,uploaded=null;
-const adminOpenGroups=new Set(),adminVisibleLimits=new Map();
-const ADMIN_SCREEN_TITLES={home:'Panel de catálogo',product:'Nuevo producto',category:'Crear apartado',data:'Administración de datos'};
-let adminActiveScreen='home';
-function setAdminScreen(screen){
- if(!Object.hasOwn(ADMIN_SCREEN_TITLES,screen))return;
- adminActiveScreen=screen;
- document.querySelectorAll('#admin-modal [data-admin-screen]').forEach(section=>{
-  section.hidden=section.dataset.adminScreen!==screen;
- });
- $('admin-title').textContent=screen==='product'?$('admin-form-title').textContent:ADMIN_SCREEN_TITLES[screen];
- $('admin-back').hidden=screen==='home';
- $('admin-data-toggle').setAttribute('aria-expanded',String(screen==='data'));
- $('admin-data-manager').hidden=screen!=='data';
- $('admin-form').hidden=screen!=='product';
- $('admin-category-form').hidden=screen!=='category';
- const body=$('admin-modal').querySelector('.modalbody');
- if(body)body.scrollTop=0;
- if(screen==='home'&&!$('admin-modal').hidden)renderAdmin();
-}
-function adminReturnHome(){
- editing=null;uploaded=null;
- $('admin-category-name').value='';
- setAdminScreen('home');
-}
-function adminProductRows(items){
- if(!items.length)return '<p class="admin-empty-category">Este apartado todavía no tiene productos que coincidan.</p>';
- return items.map(p=>{
-  const image=safeImg(p.image);
-  return '<div class="admin-row"><div class="admin-thumb">'+(image?'<img loading="lazy" decoding="async" src="'+esc(image)+'" alt="">':'<div class="tile-placeholder">▦</div>')+'</div><div class="admin-title"><b>'+esc(p.name)+'</b><small>'+(p.code?'Código: '+esc(p.code)+' · ':'')+esc(p.category)+' · '+(p.price===null?'Sin precio':formatPrice(p.price))+'</small></div><button class="smallbtn" type="button" data-edit="'+esc(p.id)+'">Editar</button><button class="smallbtn danger" type="button" data-delete="'+esc(p.id)+'">Quitar</button></div>';
- }).join('');
-}
-function adminGroupContent(category,items,total,q){
- const fixed=FIXED_CATEGORIES.includes(category);
- const limit=adminVisibleLimits.get(category)||8,visible=items.slice(0,limit),remaining=items.length-visible.length;
- return '<div class="admin-group-actions"><button type="button" class="smallbtn strong" data-new-in="'+esc(category)+'">+ Agregar producto</button>'+(!fixed&&!total?'<button type="button" class="smallbtn danger" data-remove-category="'+esc(category)+'">Eliminar apartado vacío</button>':'')+'</div>'+adminProductRows(visible)+(remaining?'<button type="button" class="admin-show-more" data-admin-show-more="'+esc(category)+'">Ver '+Math.min(8,remaining)+' productos más <span>('+visible.length+' de '+items.length+')</span> ↓</button>':'');
-}
+const dialog=id=>$(id);
 function renderAdmin(){
- const box=$('admin-list'),q=$('admin-product-search').value.trim().toLocaleLowerCase('es-AR');
- const matches=app.products.filter(p=>[p.name,p.code,p.category,p.description].some(v=>String(v||'').toLocaleLowerCase('es-AR').includes(q)));
- $('admin-search-summary').textContent=(q?matches.length+' resultados':'Total: '+app.products.length+' productos')+' · '+CATEGORIES.length+' apartados'+(q?' · búsqueda activa':' · tocá un apartado para ver sus productos');
- const entries=CATEGORIES.map(category=>{
-  const categoryProducts=app.products.filter(p=>p.category===category);
-  const categoryMatches=category.toLocaleLowerCase('es-AR').includes(q);
-  const visible=q?(categoryMatches?categoryProducts:categoryProducts.filter(p=>[p.name,p.code,p.description].some(v=>String(v||'').toLocaleLowerCase('es-AR').includes(q)))):categoryProducts;
-  return{category,categoryProducts,visible};
- }).filter(group=>!q||group.visible.length>0||group.category.toLocaleLowerCase('es-AR').includes(q));
- box.innerHTML=entries.length?entries.map(({category,categoryProducts,visible})=>{
-  const open=!!q||adminOpenGroups.has(category);
-  // El contenido se genera solo al abrir un apartado; los cerrados no cargan imágenes.
-  return '<details class="admin-category-group" data-admin-folder="'+esc(category)+'"'+(open?' open':'')+'><summary><span class="admin-folder" aria-hidden="true">▤</span><span class="admin-group-name"><strong>'+esc(category)+'</strong><small>Catálogo de '+esc(category.toLocaleLowerCase('es-AR'))+'</small></span><span class="admin-group-count">'+categoryProducts.length+' '+(categoryProducts.length===1?'producto':'productos')+'</span><span class="admin-group-arrow" aria-hidden="true"><svg viewBox="0 0 24 14" width="19" height="13" focusable="false"><path d="M3 3 L12 9 L21 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary><div class="admin-group-body" data-admin-body>'+((open)?adminGroupContent(category,visible,categoryProducts.length,q):'')+'</div></details>';
- }).join(''):'<div class="admin-zero">No encontramos productos ni apartados que coincidan. Probá otro término.</div>';
- all('[data-admin-folder]',box).forEach(group=>group.addEventListener('toggle',()=>{
-  if(q)return;
-  const category=group.dataset.adminFolder,content=group.querySelector('[data-admin-body]');
-  if(group.open){
-   adminOpenGroups.add(category);app.adminSelectedCategory=category;
-   // Evitar reconstruirlo dos veces si <details> dispara toggle al inicializar.
-   if(!content.childElementCount){
-    const items=app.products.filter(p=>p.category===category);
-    content.innerHTML=adminGroupContent(category,items,items.length,'');
-   }
-  }else{
-   adminOpenGroups.delete(category);
-   content.replaceChildren();
-  }
- }));
+ const sel=$('admin-filter'),chosen=sel.value;
+ sel.innerHTML='<option value="">Todas las categorías</option>'+CATEGORIES.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
+ sel.value=CATEGORIES.includes(chosen)?chosen:'';
+ const q=$('admin-product-search').value.trim().toLocaleLowerCase('es-AR'),cat=sel.value;
+ const list=app.products.filter(p=>(!cat||p.category===cat)&&[p.name,p.code,p.category,p.description].some(v=>String(v||'').toLocaleLowerCase('es-AR').includes(q)));
+ $('admin-search-summary').textContent=list.length+' de '+app.products.length+' productos';
+ $('remove-category').hidden=!cat||FIXED_CATEGORIES.includes(cat)||app.products.some(p=>p.category===cat);
+ $('admin-list').innerHTML=list.length?list.map(p=>{
+  const image=safeImg(p.image);
+  return '<div class="row">'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="">':'<span class="nophoto">Sin foto</span>')+'<div><b>'+esc(p.name)+'</b><small>'+esc(p.category)+(p.code?', código '+esc(p.code):'')+'</small><small>'+(p.price===null?'Sin precio':formatPrice(p.price))+'</small></div><div class="row-actions"><button class="btn" type="button" data-edit="'+esc(p.id)+'">Editar</button><button class="btn danger" type="button" data-delete="'+esc(p.id)+'">Quitar</button></div></div>';
+ }).join(''):'<p>No hay productos para mostrar.</p>';
 }
 function createAdminCategory(e){
  e.preventDefault();
  const name=cleanCategory($('admin-category-name').value);
- if(!name)return toast('Ingresá un nombre válido para el apartado');
- if(CATEGORIES.some(c=>c.toLocaleLowerCase('es-AR')===name.toLocaleLowerCase('es-AR')))return toast('Ese apartado ya existe');
- if(CATEGORIES.length>=24)return toast('Máximo 24 apartados en esta demostración');
- const custom=CATEGORIES.slice(FIXED_CATEGORIES.length).concat(name);
- if(!setStored(CATEGORY_STORE,custom))return;
- CATEGORIES.push(name);app.adminSelectedCategory=name;adminOpenGroups.add(name);
- $('admin-product-search').value='';$('admin-category-name').value='';
- syncAdminCategories();$('admin-category').value=name;setAdminScreen('home');renderAll();toast('Apartado "'+name+'" creado en este dispositivo');
+ if(!name)return toast('Ingresá un nombre válido para la categoría');
+ if(CATEGORIES.some(c=>c.toLocaleLowerCase('es-AR')===name.toLocaleLowerCase('es-AR')))return toast('Esa categoría ya existe');
+ if(CATEGORIES.length>=24)return toast('Máximo 24 categorías en esta demostración');
+ if(!setStored(CATEGORY_STORE,CATEGORIES.slice(FIXED_CATEGORIES.length).concat(name)))return;
+ CATEGORIES.push(name);syncAdminCategories();dialog('category-dialog').close();renderAll();toast('Categoría creada: '+name);
 }
-function removeAdminCategory(name){
- if(FIXED_CATEGORIES.includes(name)||!CATEGORIES.includes(name))return;
- if(app.products.some(p=>p.category===name))return toast('Quitá o trasladá los productos antes de eliminar este apartado');
- if(!confirm('¿Eliminar el apartado vacío "'+name+'"?'))return;
+function removeAdminCategory(){
+ const name=$('admin-filter').value;
+ if(!name||FIXED_CATEGORIES.includes(name)||app.products.some(p=>p.category===name))return;
+ if(!confirm('¿Eliminar la categoría vacía "'+name+'"?'))return;
  const next=CATEGORIES.filter(c=>c!==name);
  if(!setStored(CATEGORY_STORE,next.slice(FIXED_CATEGORIES.length)))return;
- CATEGORIES.splice(0,CATEGORIES.length,...next);adminOpenGroups.delete(name);
- if(app.filter===name)app.filter='Puertas';
- syncAdminCategories();renderAll();toast('Apartado eliminado');
+ CATEGORIES.splice(0,CATEGORIES.length,...next);syncAdminCategories();renderAll();toast('Categoría eliminada');
 }
-function editProduct(id){editing=id||null;uploaded=null;const p=app.products.find(x=>x.id===id);$('admin-form-title').textContent=p?'Editar producto':'Agregar producto';$('admin-name').value=p?.name||'';$('admin-code').value=p?.code||'';syncAdminCategories();$('admin-category').value=p?.category||(CATEGORIES.includes(app.adminSelectedCategory)?app.adminSelectedCategory:'Puertas');$('admin-price').value=p?.price??'';$('admin-description').value=p?.description||'';$('admin-image').value=p&&p.image&&!p.image.startsWith('data:')?p.image:'';$('admin-upload').value='';setAdminScreen('product');$('admin-name').focus()}
-function deleteProduct(id){let p=app.products.find(x=>x.id===id);if(!p||!confirm('¿Quitar "'+p.name+'" del catálogo de demostración?'))return;const next=app.products.filter(x=>x.id!==id);if(!setStored(STORE,next))return;app.products=next;delete app.cart[id];cleanCart();renderAll();toast('Producto quitado del catálogo local')}
+function editProduct(id){editing=id||null;uploaded=null;const p=app.products.find(x=>x.id===id);$('admin-form-title').textContent=p?'Editar producto':'Nuevo producto';$('admin-form').reset();$('admin-name').value=p?.name||'';$('admin-code').value=p?.code||'';syncAdminCategories();$('admin-category').value=p?.category||$('admin-filter').value||'Puertas';$('admin-price').value=p?.price??'';$('admin-description').value=p?.description||'';$('admin-image').value=p&&p.image&&!p.image.startsWith('data:')?p.image:'';dialog('product-dialog').showModal()}
+function deleteProduct(id){let p=app.products.find(x=>x.id===id);if(!p||!confirm('¿Quitar "'+p.name+'" del catálogo?'))return;const next=app.products.filter(x=>x.id!==id);if(!setStored(STORE,next))return;app.products=next;delete app.cart[id];cleanCart();renderAll();toast('Producto quitado')}
 async function photoToDataURL(file){if(file.size>8*1024*1024)throw Error('La foto supera 8 MB');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Formato no admitido');return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(Error('No se pudo leer la imagen'));reader.onload=()=>{const image=new Image();image.onerror=()=>reject(Error('Imagen inválida'));image.onload=()=>{let scale=Math.min(1,850/Math.max(image.width,image.height));const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(image.width*scale));cv.height=Math.max(1,Math.round(image.height*scale));cv.getContext('2d').drawImage(image,0,0,cv.width,cv.height);resolve(cv.toDataURL('image/webp',.66))};image.src=reader.result};reader.readAsDataURL(file)})}
 async function saveProduct(e){e.preventDefault();const nm=$('admin-name').value.trim();if(!nm)return toast('Completá el nombre del producto');if(!editing&&app.products.length>=150)return toast('Máximo 150 productos en la demo');
 const rawCode=$('admin-code').value.trim();
@@ -105,8 +47,8 @@ const code=normalizeProductCode(rawCode);
 if(rawCode.length>32||!isValidProductCode(code)){toast('Código inválido: hasta 32 caracteres, sin espacios ni símbolos especiales');$('admin-code').focus();return;}
 if(code&&app.products.some(p=>p.id!==editing&&normalizeProductCode(p.code)===code)){toast('Este código ya está asignado a otro producto');$('admin-code').focus();return;}
 const before=app.products.find(x=>x.id===editing);let image=$('admin-image').value.trim();if(image&&!safeImg(image))return toast('La foto debe tener una URL HTTPS válida');if(uploaded)image=uploaded;else if(before&&before.image.startsWith('data:')&&!image)image=before.image;else if(before&&!image)image=before.image;
-if(!CATEGORIES.includes($('admin-category').value))return toast('Elegí un apartado válido');
-let rawPrice=$('admin-price').value.trim(),p=normalize({id:editing||('p'+Date.now()+'_'+Math.random().toString(36).slice(2,8)),name:nm,code,category:$('admin-category').value,description:$('admin-description').value.trim(),price:rawPrice===''?null:Number(rawPrice),image});if(!p)return;const next=editing?app.products.map(x=>x.id===editing?p:x):[p,...app.products];if(!setStored(STORE,next))return;app.products=next;editing=null;uploaded=null;setAdminScreen('home');renderAll();toast('Producto guardado en este dispositivo')}
+if(!CATEGORIES.includes($('admin-category').value))return toast('Elegí un categoría válido');
+let rawPrice=$('admin-price').value.trim(),p=normalize({id:editing||('p'+Date.now()+'_'+Math.random().toString(36).slice(2,8)),name:nm,code,category:$('admin-category').value,description:$('admin-description').value.trim(),price:rawPrice===''?null:Number(rawPrice),image});if(!p)return;const next=editing?app.products.map(x=>x.id===editing?p:x):[p,...app.products];if(!setStored(STORE,next))return;app.products=next;editing=null;uploaded=null;dialog('product-dialog').close();renderAll();toast('Producto guardado en este dispositivo')}
 /* PDF de respaldo administrativo: genera un archivo legible sin alterar datos locales. */
 let nortePdfLibraryPromise=null;
 function norteLoadPdfLibrary(){
@@ -223,7 +165,7 @@ async function exportPDF(){
    pdf.addPage();
    let y=pageHeader(category,categoryIndex);
    const group=reportProducts.filter(p=>p.category===category);
-   if(!group.length){tx('Este apartado todavía no tiene productos cargados.',M,y+13,10,'helvetica','normal',mute);return;}
+   if(!group.length){tx('Este categoría todavía no tiene productos cargados.',M,y+13,10,'helvetica','normal',mute);return;}
    group.forEach((product,i)=>{
     const titleLines=pdf.splitTextToSize(nortePdfText(product.name)||'Sin nombre',113);
     const description=String(product.description||'').trim();
@@ -320,7 +262,7 @@ function norteWorkbookExcel(XLSX,template){
   ['Editá solamente la hoja Productos y no modifiques sus encabezados.'],
   ['Para crear productos nuevos, dejá ID interno vacío. Para actualizar, conservá el ID.'],
   ['Código: opcional y único, hasta 32 caracteres; usá letras, números, guiones, barras, puntos o guion bajo.'],
-  ['La columna Categoría acepta apartados nuevos; se crearán al importar (máximo 24).'],
+  ['La columna Categoría acepta categorías nuevos; se crearán al importar (máximo 24).'],
   ['Precio (ARS): solo el número. En blanco indica precio a consultar.'],
   ['Foto URL HTTPS: poné el enlace público directo a la imagen. No pegues fotos dentro de las celdas.'],
   ['En una actualización, si Foto URL queda en blanco, la foto anterior se conserva.'],
@@ -360,7 +302,7 @@ function nortePlanExcelImport(rows,baseProducts=app.products,baseCategories=CATE
   const categoryName=cleanCategory(rawCategory);
   if(!categoryName||rawCategory.length>45)throw Error('Fila '+num+': categoría no válida');
   let category=categories.find(x=>x.toLocaleLowerCase('es-AR')===categoryName.toLocaleLowerCase('es-AR'));
-  if(!category){if(categories.length>=24)throw Error('El catálogo permite 24 apartados como máximo');category=categoryName;categories.push(category);}
+  if(!category){if(categories.length>=24)throw Error('El catálogo permite 24 categorías como máximo');category=categoryName;categories.push(category);}
   const code=normalizeProductCode(rawCode);
   if(id.length>90||rawCode.length>32||!isValidProductCode(code))throw Error('Fila '+num+': ID o código inválido');
   const price=nortePriceExcel(values[4]);
@@ -396,7 +338,7 @@ async function norteImportExcel(e){
   if(!book.Sheets.Productos)throw Error('La planilla necesita una hoja llamada Productos');
   const rows=XLSX.utils.sheet_to_json(book.Sheets.Productos,{header:1,defval:'',blankrows:false,raw:true});
   const plan=nortePlanExcelImport(rows);
-  const message='Nuevos: '+plan.created+'. Actualizados: '+plan.updated+'. Apartados: '+plan.categories.length+'. Fotos conservadas: '+plan.keptPhotos+'. URL de fotos: '+plan.linkedPhotos+'.';
+  const message='Nuevos: '+plan.created+'. Actualizados: '+plan.updated+'. Categorías: '+plan.categories.length+'. Fotos conservadas: '+plan.keptPhotos+'. URL de fotos: '+plan.linkedPhotos+'.';
   if(!confirm('¿Importar Excel en este navegador?\n\n'+message+'\n\nTe recomendamos guardar una copia JSON antes.'))return;
   const beforeProducts=getStored(STORE),beforeCategories=getStored(CATEGORY_STORE);
   if(!setStored(STORE,plan.pending))throw Error('No hay espacio para guardar todos los productos');
@@ -406,7 +348,7 @@ async function norteImportExcel(e){
    throw Error('No se pudieron guardar las categorías; se intentó restaurar el catálogo anterior');
   }
   setCategories(plan.categories,plan.pending);app.products=plan.pending;
-  adminOpenGroups.clear();adminVisibleLimits.clear();$('admin-product-search').value='';
+  $('admin-product-search').value='';
   syncAdminCategories();cleanCart();renderAll();
   toast('Excel importado: '+plan.created+' nuevos, '+plan.updated+' actualizados');
  }catch(err){console.error(err);alert('No se pudo importar el Excel:\n'+err.message)}
@@ -444,58 +386,34 @@ async function importJSON(e){
  try{
   const data=JSON.parse(await file.text());
   if(data?.format!=='zenix-norte-demo-v1'||!Array.isArray(data.products)||data.products.length>150)throw Error('Formato inválido');
-  if(data.categories!==undefined&&!Array.isArray(data.categories))throw Error('Apartados inválidos');
+  if(data.categories!==undefined&&!Array.isArray(data.categories))throw Error('Categorías inválidos');
   const list=buildCategoryList(data.categories||[],data.products);
-  if(list.length>=24&&data.products.some(x=>!list.includes(cleanCategory(x.category))))throw Error('Demasiados apartados');
+  if(list.length>=24&&data.products.some(x=>!list.includes(cleanCategory(x.category))))throw Error('Demasiados categorías');
   setCategories(list,data.products);
   const next=data.products.map(normalize);
   if(next.some(x=>!x))throw Error('Hay datos inválidos');
   if(new Set(next.map(x=>x.id)).size!==next.length)throw Error('Hay identificadores duplicados');
   if(data.products.some(p=>String(p.code??'').trim().length>32||!isValidProductCode(normalizeProductCode(p.code))))throw Error('Hay códigos de producto inválidos');
   if(hasDuplicateProductCodes(next))throw Error('Hay códigos de producto duplicados');
-  if(!confirm('¿Reemplazar el catálogo y los apartados locales con '+next.length+' productos del archivo?')){setCategories(before,[]);return}
+  if(!confirm('¿Reemplazar el catálogo y los categorías locales con '+next.length+' productos del archivo?')){setCategories(before,[]);return}
   if(!setStored(STORE,next)){setCategories(before,[]);return}
-  if(!setStored(CATEGORY_STORE,CATEGORIES.slice(FIXED_CATEGORIES.length))){toast('Productos guardados, pero no se pudieron guardar los apartados');}
-  app.products=next;adminOpenGroups.clear();adminVisibleLimits.clear();$('admin-product-search').value='';syncAdminCategories();cleanCart();renderAll();toast('Catálogo y apartados importados en este dispositivo');
+  if(!setStored(CATEGORY_STORE,CATEGORIES.slice(FIXED_CATEGORIES.length))){toast('Productos guardados, pero no se pudieron guardar los categorías');}
+  app.products=next;$('admin-product-search').value='';syncAdminCategories();cleanCart();renderAll();toast('Catálogo y categorías importados en este dispositivo');
  }catch(err){setCategories(before,[]);toast('No se pudo importar: '+err.message)}
 }
 $('add-new').addEventListener('click',()=>editProduct(null));
-$('admin-back').addEventListener('click',adminReturnHome);
-$('add-category').addEventListener('click',()=>{
- setAdminScreen('category');
- $('admin-category-name').focus();
-});
-$('cancel-category').addEventListener('click',adminReturnHome);
+$('add-category').addEventListener('click',()=>{$('admin-category-form').reset();dialog('category-dialog').showModal()});
+$('remove-category').addEventListener('click',removeAdminCategory);
 $('admin-category-form').addEventListener('submit',createAdminCategory);
-let adminSearchTimer=0;
-$('admin-product-search').addEventListener('input',()=>{
- clearTimeout(adminSearchTimer);
- adminVisibleLimits.clear();
- adminSearchTimer=setTimeout(renderAdmin,180);
-});
+$('admin-product-search').addEventListener('input',renderAdmin);
+$('admin-filter').addEventListener('change',renderAdmin);
 $('admin-list').addEventListener('click',event=>{
- const button=event.target.closest('[data-edit],[data-delete],[data-new-in],[data-remove-category],[data-admin-show-more]');
- if(!button||!$('admin-list').contains(button))return;
- if(button.hasAttribute('data-edit'))editProduct(button.dataset.edit);
- else if(button.hasAttribute('data-delete'))deleteProduct(button.dataset.delete);
- else if(button.hasAttribute('data-new-in')){app.adminSelectedCategory=button.dataset.newIn;editProduct(null)}
- else if(button.hasAttribute('data-remove-category'))removeAdminCategory(button.dataset.removeCategory);
- else if(button.hasAttribute('data-admin-show-more')){
-  const cat=button.dataset.adminShowMore,folder=button.closest('[data-admin-folder]'),body=folder?.querySelector('[data-admin-body]');
-  if(!body||!CATEGORIES.includes(cat))return;
-  const q=$('admin-product-search').value.trim().toLocaleLowerCase('es-AR');
-  const allProducts=app.products.filter(p=>p.category===cat);
-  const visible=!q||cat.toLocaleLowerCase('es-AR').includes(q)?allProducts:allProducts.filter(p=>[p.name,p.code,p.description].some(v=>String(v||'').toLocaleLowerCase('es-AR').includes(q)));
-  adminVisibleLimits.set(cat,(adminVisibleLimits.get(cat)||8)+8);
-  body.innerHTML=adminGroupContent(cat,visible,allProducts.length,q);
-  body.querySelector('[data-admin-show-more]')?.focus();
- }
+ const b=event.target.closest('[data-edit],[data-delete]');if(!b)return;
+ if(b.dataset.edit)editProduct(b.dataset.edit);else deleteProduct(b.dataset.delete);
 });
-$('admin-clear-search').addEventListener('click',()=>{$('admin-product-search').value='';renderAdmin();$('admin-product-search').focus()});
-$('cancel-edit').addEventListener('click',adminReturnHome);
+all('dialog').forEach(d=>d.addEventListener('click',ev=>{if(ev.target.closest('[data-close]'))d.close()}));
 $('admin-upload').addEventListener('change',async e=>{let file=e.target.files?.[0];if(!file)return;try{uploaded=await photoToDataURL(file);toast('Foto optimizada: guardala con el producto')}catch(err){uploaded=null;toast(err.message)}});
 $('admin-form').addEventListener('submit',saveProduct);
-$('admin-data-toggle').addEventListener('click',()=>setAdminScreen('data'));
 $('export-json').addEventListener('click',exportJSON);
 $('export-pdf').addEventListener('click',exportPDF);
 $('export-excel').addEventListener('click',()=>norteDownloadExcel(false));
@@ -506,10 +424,9 @@ $('import-photos').addEventListener('click',()=>$('photos-files').click());
 $('photos-files').addEventListener('change',norteImportPhotos);
 $('import-json').addEventListener('click',()=>$('import-file').click());
 $('import-file').addEventListener('change',importJSON);
-$('restore-defaults').addEventListener('click',()=>{if(!confirm('¿Restaurar los 64 artículos de demostración? Se perderán los cambios locales no exportados.'))return;const next=fresh();if(!setStored(STORE,next))return;if(!setStored(CATEGORY_STORE,[]))return;setCategories(app.publishedCategories,next);app.products=next;adminOpenGroups.clear();adminVisibleLimits.clear();app.adminSelectedCategory='Puertas';$('admin-product-search').value='';syncAdminCategories();app.cart={};setStored(CART_STORE,app.cart);$('admin-form').hidden=true;renderAll();toast('Catálogo de demostración restaurado')});
+$('restore-defaults').addEventListener('click',()=>{if(!confirm('¿Restaurar los productos de demostración originales? Se perderán los cambios locales no exportados.'))return;const next=fresh();if(!setStored(STORE,next))return;if(!setStored(CATEGORY_STORE,[]))return;setCategories(app.publishedCategories,next);app.products=next;$('admin-product-search').value='';syncAdminCategories();app.cart={};setStored(CART_STORE,app.cart);renderAll();toast('Catálogo de demostración restaurado')});
 
 // En esta página el panel es lo único que se dibuja.
 app.renderAll=()=>renderAdmin();
-setAdminScreen('home');
 app.start();
 })(window.NorteApp);
