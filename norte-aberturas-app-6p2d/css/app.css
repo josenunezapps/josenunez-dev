@@ -85,3 +85,5 @@ body:has(dialog[open]){overflow:hidden}
 
 .toast{position:fixed;left:50%;bottom:20px;z-index:20;translate:-50% 0;width:max-content;max-width:calc(100% - 28px);padding:10px 16px;border-radius:3px;background:var(--ink);color:#fff;font-size:14px;opacity:0;visibility:hidden}
 .toast.visible{opacity:1;visibility:visible}
+.shot img[src*="830899"]{object-position:15%}
+.shot img[src*="11001388"]{object-position:75%}

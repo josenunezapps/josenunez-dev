@@ -32,14 +32,6 @@
    "image": "https://images.pexels.com/photos/14921607/pexels-photo-14921607.jpeg?auto=compress&cs=tinysrgb&w=900"
   },
   {
-   "id": "p16",
-   "name": "Puerta lisa negra",
-   "category": "Puertas",
-   "description": "Hoja ciega, sin molduras, con marco claro.",
-   "price": null,
-   "image": "https://images.pexels.com/photos/1703563/pexels-photo-1703563.jpeg?auto=compress&cs=tinysrgb&w=900"
-  },
-  {
    "id": "p24",
    "name": "Puerta de dos hojas con tableros",
    "category": "Puertas",
@@ -81,19 +73,27 @@
   },
   {
    "id": "p8",
-   "name": "Ventana apaisada",
+   "name": "Ventana de marco oscuro",
    "category": "Ventanas",
-   "description": "Formato horizontal para frente o patio.",
+   "description": "Dos paños, para frente o patio.",
    "price": null,
    "image": "https://images.unsplash.com/photo-1755378402362-40cbb72abb63?auto=format&fit=crop&w=900&q=78"
   },
   {
    "id": "p5",
+   "name": "Barral de puerta",
+   "category": "Accesorios",
+   "description": "Tirador vertical para puerta de acceso.",
+   "price": null,
+   "image": "https://images.pexels.com/photos/8276607/pexels-photo-8276607.jpeg?auto=compress&cs=tinysrgb&w=900"
+  },
+  {
+   "id": "p6",
    "name": "Ventana con arco",
    "category": "Ventanas",
    "description": "Parte superior curva con vidrio repartido.",
    "price": null,
-   "image": "https://images.pexels.com/photos/8276607/pexels-photo-8276607.jpeg?auto=compress&cs=tinysrgb&w=900"
+   "image": "https://images.unsplash.com/photo-1502136371444-b5c22f9c70d4?auto=format&fit=crop&w=900&q=78"
   },
   {
    "id": "p40",
@@ -121,9 +121,9 @@
   },
   {
    "id": "p10",
-   "name": "Manijón para puerta de entrada",
+   "name": "Manija de bronce",
    "category": "Accesorios",
-   "description": "Tirador largo.",
+   "description": "Manija curva con roseta redonda.",
    "price": null,
    "image": "https://images.unsplash.com/photo-1776417091038-df7f71687a1e?auto=format&fit=crop&w=900&q=78"
   },
