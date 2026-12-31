@@ -1,6 +1,6 @@
 /* Norte Aberturas: núcleo compartido por la tienda (index.html) y el panel (admin/).
    Catálogo publicado (catalogo.json), datos guardados en el navegador y utilidades. */
-const NORTE_VERSION='r68';
+const NORTE_VERSION='r69';
 (()=>{
 'use strict';
 // Carpeta raíz de la app, para que las rutas funcionen igual desde la tienda y desde /admin/.
@@ -30,7 +30,16 @@ const DEFAULT_OPTIONS=[
  {category:'Ventanas',name:'Color',values:['Blanco','Negro']}
 ];
 let server={online:false,configured:false,rev:0,data:null},options=DEFAULT_OPTIONS,info={address:'',hours:'',zone:''};
-const fresh=()=>DEFAULTS.map(x=>({...x}));let products=[],cart={},delayed=null,adminSelectedCategory='Puertas';
+const fresh=()=>DEFAULTS.map(x=>({...x}));
+// Aviso de visita (una cada 30 minutos por página). Con ?yo=1 este equipo deja de contarse.
+(()=>{try{
+ if(new URLSearchParams(location.search).get('yo')==='1')localStorage.setItem('zenix_norte_no_contar','1');
+ if(localStorage.getItem('zenix_norte_no_contar'))return;
+ const page=location.pathname.includes('/admin')?'panel':'tienda',key='zenix_norte_visita_'+page;
+ if(Date.now()-Number(localStorage.getItem(key)||0)<1800000)return;
+ localStorage.setItem(key,Date.now());
+ fetch(API+'/api/visit',{method:'POST',body:JSON.stringify({page}),keepalive:true}).catch(()=>{});
+}catch{}})();let products=[],cart={},delayed=null,adminSelectedCategory='Puertas';
 function cleanCategory(value){
  const v=String(value||'').trim().replace(/\s+/g,' ').slice(0,45);
  if(!v||v.toLocaleLowerCase('es-AR')==='favoritos'||v.toLocaleLowerCase('es-AR')==='todas'||v.toLocaleLowerCase('es-AR')==='todos')return '';
