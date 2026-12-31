@@ -15,10 +15,13 @@
 <title>Norte Aberturas: puertas y ventanas</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="preconnect" href="https://norte-api.zenix.com.ar" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preconnect" href="https://images.pexels.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/app.css?v=r67">
+<link rel="stylesheet" href="./css/app.css?v=r68">
 </head>
 <body class="store">
 <header class="bar" id="bar">
@@ -31,7 +34,7 @@
  <button type="button" class="btn accent" id="open-cart">Presupuesto <b id="cart-count">0</b></button>
 </header>
 <section class="hero">
- <img src="https://images.unsplash.com/photo-1787889133721-3e861229c040?auto=format&fit=crop&w=2000&q=75" alt="Casa de madera con grandes ventanales" fetchpriority="high">
+ <img src="https://images.unsplash.com/photo-1787889133721-3e861229c040?auto=format&fit=crop&w=2000&q=75" alt="Casa de madera con grandes ventanales" fetchpriority="high" decoding="async" srcset="https://images.unsplash.com/photo-1787889133721-3e861229c040?auto=format&amp;fit=crop&amp;w=700&amp;q=75 700w, https://images.unsplash.com/photo-1787889133721-3e861229c040?auto=format&amp;fit=crop&amp;w=1100&amp;q=75 1100w, https://images.unsplash.com/photo-1787889133721-3e861229c040?auto=format&amp;fit=crop&amp;w=2000&amp;q=75 2000w" sizes="100vw">
  <div class="hero-text">
   <h1>Puertas y ventanas para que entre la luz</h1>
   <p>Elegí los modelos, anotá las medidas y pedí precio por WhatsApp.</p>
@@ -43,8 +46,8 @@
 </section>
 <main>
  <section class="wrap tiles" aria-label="Categorías principales">
-  <button type="button" class="tile" data-go="Puertas"><img loading="lazy" src="https://images.pexels.com/photos/36777846/pexels-photo-36777846.jpeg?auto=compress&cs=tinysrgb&w=1100" alt=""><span><b>Puertas</b>De entrada, de interior y vidriadas</span></button>
-  <button type="button" class="tile" data-go="Ventanas"><img loading="lazy" src="https://images.pexels.com/photos/10810790/pexels-photo-10810790.jpeg?auto=compress&cs=tinysrgb&w=1100" alt=""><span><b>Ventanas</b>De abrir, con arco y con postigos</span></button>
+  <button type="button" class="tile" data-go="Puertas"><img loading="lazy" src="https://images.pexels.com/photos/36777846/pexels-photo-36777846.jpeg?auto=compress&cs=tinysrgb&w=1100" alt="" decoding="async" srcset="https://images.pexels.com/photos/36777846/pexels-photo-36777846.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=500 500w, https://images.pexels.com/photos/36777846/pexels-photo-36777846.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/36777846/pexels-photo-36777846.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1100 1100w" sizes="(min-width:760px) 50vw, 100vw"><span><b>Puertas</b>De entrada, de interior y vidriadas</span></button>
+  <button type="button" class="tile" data-go="Ventanas"><img loading="lazy" src="https://images.pexels.com/photos/10810790/pexels-photo-10810790.jpeg?auto=compress&cs=tinysrgb&w=1100" alt="" decoding="async" srcset="https://images.pexels.com/photos/10810790/pexels-photo-10810790.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=500 500w, https://images.pexels.com/photos/10810790/pexels-photo-10810790.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/10810790/pexels-photo-10810790.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1100 1100w" sizes="(min-width:760px) 50vw, 100vw"><span><b>Ventanas</b>De abrir, con arco y con postigos</span></button>
  </section>
  <section class="wrap catalog" id="catalog">
   <div class="cat-head">
@@ -57,7 +60,7 @@
   <p class="empty" id="empty" hidden>No hay productos con esa búsqueda. <button type="button" class="link" id="reset">Ver todo el catálogo</button></p>
  </section>
  <section class="custom">
-  <img loading="lazy" src="https://images.unsplash.com/photo-1760236268528-b332f9e00823?auto=format&fit=crop&w=1200&q=75" alt="">
+  <img loading="lazy" src="https://images.unsplash.com/photo-1760236268528-b332f9e00823?auto=format&fit=crop&w=1200&q=75" alt="" decoding="async" srcset="https://images.unsplash.com/photo-1760236268528-b332f9e00823?auto=format&amp;fit=crop&amp;w=500&amp;q=75 500w, https://images.unsplash.com/photo-1760236268528-b332f9e00823?auto=format&amp;fit=crop&amp;w=800&amp;q=75 800w, https://images.unsplash.com/photo-1760236268528-b332f9e00823?auto=format&amp;fit=crop&amp;w=1100&amp;q=75 1100w" sizes="(min-width:760px) 50vw, 100vw">
   <div>
    <h2>¿Tu abertura tiene otra medida?</h2>
    <p>Pasanos el ancho, el alto y cómo la imaginás. La consulta llega directo por WhatsApp.</p>
@@ -116,7 +119,7 @@
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="./js/nucleo.js?v=r67"></script>
-<script src="./js/tienda.js?v=r67"></script>
+<script src="./js/nucleo.js?v=r68"></script>
+<script src="./js/tienda.js?v=r68"></script>
 </body>
 </html>

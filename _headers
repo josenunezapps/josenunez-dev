@@ -25,6 +25,12 @@
 # La demo debe recuperar su última versión en cada visita.
 /norte-aberturas-app-6p2d/*
   Cache-Control: no-store, max-age=0, must-revalidate
+/norte-aberturas-app-6p2d/js/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/norte-aberturas-app-6p2d/css/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
 
 # Versión nueva en prueba: no indexar, y permitir la cámara solo a las demos de Zenix (Escáner)
 /zenix-next/*

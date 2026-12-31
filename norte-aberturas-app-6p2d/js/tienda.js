@@ -5,7 +5,9 @@ const {$,all,esc,safeImg,formatPrice,productCodeText,CATEGORIES,CART_STORE,setSt
 let filter='Todo',query='',detailId=null;
 const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const price=p=>p.price===null?'A cotizar':formatPrice(p.price);
-const photo=p=>{const u=safeImg(p.image);return u?'<img loading="lazy" src="'+esc(u)+'" alt="'+esc(p.name)+'">':'<span class="nophoto">Sin foto</span>'};
+const sized=(u,w)=>u.replace(/([?&]w=)\d+/,'$1'+w);
+const srcset=u=>/^https:\/\/images\.(pexels|unsplash)\.com\/.*[?&]w=\d+/.test(u)?' srcset="'+[360,600,900].map(w=>esc(sized(u,w))+' '+w+'w').join(', ')+'" sizes="(min-width:1000px) 280px, (min-width:700px) 33vw, 50vw"':'';
+const photo=p=>{const u=safeImg(p.image);return u?'<img loading="lazy" decoding="async"'+srcset(u)+' src="'+esc(u)+'" alt="'+esc(p.name)+'">':'<span class="nophoto">Sin foto</span>'};
 const lines=()=>Object.entries(app.cart).map(([id,e])=>({p:app.products.find(p=>p.id===id),e})).filter(x=>x.p);
 const save=()=>setStored(CART_STORE,app.cart);
 

@@ -1,6 +1,6 @@
 /* Norte Aberturas: núcleo compartido por la tienda (index.html) y el panel (admin/).
    Catálogo publicado (catalogo.json), datos guardados en el navegador y utilidades. */
-const NORTE_VERSION='r67';
+const NORTE_VERSION='r68';
 (()=>{
 'use strict';
 // Carpeta raíz de la app, para que las rutas funcionen igual desde la tienda y desde /admin/.
@@ -61,12 +61,25 @@ function syncAdminCategories(){
 function normalize(x){if(!x||typeof x!=='object')return null;const name=String(x.name||'').trim().slice(0,100);if(!name)return null;let val=x.price==null||x.price===''?null:Number(x.price);if(val!==null&&(!Number.isFinite(val)||val<0||val>999999999))val=null;return{id:String(x.id||('p'+Date.now()+Math.random())).slice(0,90),name,category:CATEGORIES.includes(x.category)?x.category:'Puertas',description:String(x.description||'').slice(0,350),price:val===null?null:Math.round(val),image:safeImg(x.image),code:normalizeProductCode(x.code)}}
 function getStored(k){try{return localStorage.getItem(k)}catch{return null}}
 function setStored(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{toast('No se pudo guardar: almacenamiento lleno o bloqueado.');return false}if(k===STORE||k===CATEGORY_STORE)app.onCatalogChange?.();return true}
+const SERVER_CACHE='zenix_norte_demo_server_v1';
+let refreshed=false;
+async function fetchServer(){
+ const r=await fetch(API+'/api/public',{cache:'no-store',signal:AbortSignal.timeout(6000)});
+ if(!r.ok)throw Error('HTTP '+r.status);
+ const json=await r.json();
+ try{localStorage.setItem(SERVER_CACHE,JSON.stringify(json))}catch{}
+ return {online:true,...json};
+}
 async function loadServer(){
- try{
-  const r=await fetch(API+'/api/public',{cache:'no-store',signal:AbortSignal.timeout(6000)});
-  if(!r.ok)throw Error('HTTP '+r.status);
-  server={online:true,...await r.json()};
- }catch(err){console.warn('Sin servidor',err);server={online:false,configured:false,rev:0,data:null}}
+ let cached=null;
+ if(!document.body.classList.contains('admin')){try{cached=JSON.parse(getStored(SERVER_CACHE))}catch{}}
+ if(cached?.data){
+  server={online:true,...cached};
+  if(!refreshed){refreshed=true;fetchServer().then(next=>{if(next.rev!==cached.rev)load()}).catch(()=>{})}
+  return;
+ }
+ try{server=await fetchServer()}
+ catch(err){console.warn('Sin servidor',err);server={online:false,configured:false,rev:0,data:null}}
 }
 async function loadPublishedCatalog(){
  // Mismo formato que "Guardar copia JSON" del panel: para publicar cambios para todos,
