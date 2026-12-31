@@ -461,7 +461,15 @@ const KEY='zenix_norte_admin_token';
 let token='';try{token=localStorage.getItem(KEY)||''}catch{}
 let ready=false,rev=0,dirty=false,sending=false,timer=null;
 function setToken(v){token=v;try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch{}}
+const LOCAL='zenix_norte_demo_orders';
+const localOrders=()=>{try{const l=JSON.parse(localStorage.getItem(LOCAL)||'[]');return Array.isArray(l)?l:[]}catch{return []}};
 async function api(method,path,body){
+ if(app.server.open&&path.startsWith('/api/orders')){
+  const id=Number(path.split('/')[3]);let list=localOrders();
+  if(method==='GET')return {orders:list};
+  list=method==='DELETE'?list.filter(o=>o.id!==id):list.map(o=>o.id===id?{...o,done:body.done?1:0}:o);
+  localStorage.setItem(LOCAL,JSON.stringify(list));return {};
+ }
  let r;
  try{r=await fetch(app.API+path,{method,cache:'no-store',headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined})}
  catch{throw Object.assign(Error('No hay conexión con el servidor'),{status:0})}
@@ -504,7 +512,8 @@ function showGate(){
 }
 async function openPanel(){
  rev=app.server.rev;ready=true;
- $('gate').hidden=true;$('panel').hidden=false;$('logout').hidden=false;$('gate-form').reset();
+ $('gate').hidden=true;$('panel').hidden=false;$('logout').hidden=!!app.server.open;
+ if(app.server.open)$('orders-note').textContent='Demo abierta: acá aparecen los pedidos hechos desde este mismo celular o compu.';$('gate-form').reset();
  fillBusiness();renderAdmin();
  try{await loadOrders()}catch(err){toast(err.message);return}
  if(!app.server.data)schedule();
@@ -566,7 +575,7 @@ $('business-form').addEventListener('submit',e=>{
 });
 
 app.onCatalogChange=()=>{if(ready)schedule()};
-app.renderAll=()=>{if(token&&app.server.online&&app.server.configured)openPanel();else if(ready)renderAdmin();else showGate()};
+app.renderAll=()=>{if(app.server.online&&(app.server.open||(token&&app.server.configured)))openPanel();else if(ready)renderAdmin();else showGate()};
 app.start();
 
 })(window.NorteApp);

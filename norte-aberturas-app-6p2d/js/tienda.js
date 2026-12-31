@@ -38,6 +38,8 @@ function renderInfo(){
 }
 /* El pedido queda en el panel además de salir por WhatsApp. */
 function record(kind,name,city,text){
+ // Copia en este navegador: es la que muestra el panel mientras la demo está sin contraseña.
+ try{const list=JSON.parse(localStorage.getItem('zenix_norte_demo_orders')||'[]');list.unshift({id:Date.now(),created:Date.now(),name,city,text,done:0});localStorage.setItem('zenix_norte_demo_orders',JSON.stringify(list.slice(0,50)))}catch{}
  fetch(app.API+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,name,city,text}),keepalive:true}).catch(()=>{});
 }
 function renderCart(){
